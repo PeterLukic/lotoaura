@@ -274,35 +274,68 @@ textarea {
 }
 
 .zodiac-summary {
-  display: flex;
+  display: grid;
   min-height: 77px;
-  flex-direction: column;
-  justify-content: center;
-  gap: 6px;
-  padding: 11px 12px;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  align-items: center;
+  gap: 5px 8px;
+  padding: 6px 9px;
   border: 1px solid rgb(156 245 231 / 22%);
   border-radius: 9px;
-  background: rgb(156 245 231 / 6%);
+  background: rgb(5 10 25 / 46%);
   color: #f4f7ff;
   font-size: 13px;
 }
 
 .zodiac-summary p {
+  grid-column: 1 / -1;
   margin: 0;
   line-height: 1.4;
 }
 
-.zodiac-summary p > span {
-  color: #c1cadd;
+.zodiac-sign {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
 }
 
-.zodiac-summary b {
+.zodiac-symbol {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  place-items: center;
+  border: 1px solid rgb(156 245 231 / 34%);
+  border-radius: 50%;
+  background: rgb(156 245 231 / 11%);
   color: var(--accent);
-  font-size: 16px;
+  font-size: 21px;
+  line-height: 1;
 }
 
-.zodiac-summary .field-hint {
-  margin: 2px 0 0;
+.zodiac-details {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.zodiac-label {
+  color: #8d99b0;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.zodiac-name {
+  color: #f4f7ff;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.25;
+  white-space: nowrap;
 }
 
 .zodiac-prompt {
@@ -311,6 +344,152 @@ textarea {
 
 .zodiac-error {
   color: #ffb4b4;
+}
+
+.game-rules,
+.custom-pools {
+  min-width: 0;
+  margin: 0;
+  padding: 13px;
+  border: 1px solid rgb(156 245 231 / 18%);
+  border-radius: 11px;
+  background: rgb(5 10 25 / 38%);
+}
+
+.game-rules-heading,
+.custom-pool-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.game-rules-heading > span {
+  color: #8d99b0;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.game-rules-heading > strong {
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.game-rule-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.game-rule {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 10px;
+  border: 1px solid rgb(193 202 221 / 12%);
+  border-radius: 8px;
+  background: rgb(156 245 231 / 5%);
+}
+
+.game-rule strong {
+  color: #f4f7ff;
+  font-size: 12px;
+}
+
+.game-rule span {
+  color: #9da9c0;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.custom-pools {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.custom-pools legend {
+  padding: 0 6px;
+  color: #e4e9f4;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.custom-pool-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.custom-pool {
+  padding: 11px;
+  border: 1px solid rgb(193 202 221 / 13%);
+  border-radius: 9px;
+  background: rgb(156 245 231 / 4%);
+}
+
+.custom-pool-heading {
+  margin-bottom: 10px;
+}
+
+.custom-pool-heading strong {
+  color: var(--accent);
+  font-size: 11px;
+}
+
+.custom-pool-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: 9px;
+}
+
+.custom-pool-fields .pool-label-field {
+  grid-column: 1 / -1;
+}
+
+.remove-pool-button,
+.add-pool-button {
+  border: 1px solid rgb(156 245 231 / 24%);
+  border-radius: 8px;
+  background: rgb(156 245 231 / 7%);
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease;
+}
+
+.remove-pool-button {
+  padding: 5px 8px;
+}
+
+.add-pool-button {
+  align-self: flex-start;
+  padding: 8px 11px;
+}
+
+.remove-pool-button:hover:not(:disabled),
+.add-pool-button:hover:not(:disabled) {
+  border-color: rgb(156 245 231 / 48%);
+  background: rgb(156 245 231 / 12%);
+}
+
+.remove-pool-button:focus-visible,
+.add-pool-button:focus-visible {
+  outline: 3px solid rgb(156 245 231 / 24%);
+  outline-offset: 2px;
+}
+
+.remove-pool-button:disabled,
+.add-pool-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
 }
 
 .continue-button {
@@ -454,6 +633,23 @@ textarea {
 }
 
 .draw-results {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.draw-result-pool h3 {
+  margin: 0 0 7px;
+  color: #9cf5e7;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.draw-pool-balls {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
