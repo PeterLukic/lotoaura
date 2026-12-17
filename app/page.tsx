@@ -3,17 +3,13 @@
 import { useEffect, useState, type FormEvent } from "react";
 
 import {
-  CUSTOM_LOTTERY_GAME_ID,
-  CUSTOM_POOL_LIMITS,
-  getPresetLotteryGame,
   isLotteryGenerationResult,
-  LOTTERY_GAMES,
-  validateCustomPools,
-  type LotteryGameId,
+  POOL_LIMITS,
+  validatePoolSetup,
   type LotteryGenerationResult,
-  type LotteryPoolRule,
+  type LotteryPoolSettings,
   type LotteryResultPool,
-} from "@/lib/lottery-games";
+} from "@/lib/lottery-pools";
 import {
   calculateZodiacSigns,
   MAX_SUPPORTED_BIRTH_DATE,
@@ -25,17 +21,26 @@ type Country = {
   name: string;
 };
 
-type CustomPoolDraft = {
-  id: number;
+type PoolDraft = {
   name: string;
   quantity: string;
   min: string;
   max: string;
 };
 
-const INITIAL_CUSTOM_POOLS: CustomPoolDraft[] = [
-  { id: 1, name: "Main numbers", quantity: "5", min: "1", max: "50" },
-];
+const INITIAL_POOL_1: PoolDraft = {
+  name: "Main numbers",
+  quantity: "5",
+  min: "1",
+  max: "50",
+};
+
+const INITIAL_POOL_2: PoolDraft = {
+  name: "Bonus numbers",
+  quantity: "2",
+  min: "1",
+  max: "12",
+};
 
 function getLocalDateOnly(date: Date) {
   const year = date.getFullYear();
@@ -66,6 +71,19 @@ function getVisibleResultPools(
   });
 }
 
+function getResultPools(result: LotteryGenerationResult) {
+  return result.pool2 ? [result.pool1, result.pool2] : [result.pool1];
+}
+
+function toPoolSettings(pool: PoolDraft): LotteryPoolSettings {
+  return {
+    name: pool.name,
+    quantity: Number(pool.quantity),
+    min: Number(pool.min),
+    max: Number(pool.max),
+  };
+}
+
 export default function Home() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
@@ -75,11 +93,9 @@ export default function Home() {
   const [selectedCountryCode, setSelectedCountryCode] = useState("");
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [todayDate, setTodayDate] = useState(MAX_SUPPORTED_BIRTH_DATE);
-  const [selectedGameId, setSelectedGameId] = useState<LotteryGameId>(
-    LOTTERY_GAMES[0].id,
-  );
-  const [customPools, setCustomPools] = useState(INITIAL_CUSTOM_POOLS);
-  const [nextCustomPoolId, setNextCustomPoolId] = useState(2);
+  const [pool1, setPool1] = useState(INITIAL_POOL_1);
+  const [pool2, setPool2] = useState(INITIAL_POOL_2);
+  const [isPool2Enabled, setIsPool2Enabled] = useState(false);
   const [result, setResult] = useState<LotteryGenerationResult | null>(null);
   const [visibleNumberCount, setVisibleNumberCount] = useState(0);
   const [isRevealing, setIsRevealing] = useState(false);
@@ -139,7 +155,7 @@ export default function Home() {
   useEffect(() => {
     if (!result) return;
 
-    const totalNumbers = result.pools.reduce(
+    const totalNumbers = getResultPools(result).reduce(
       (total, pool) => total + pool.numbers.length,
       0,
     );
@@ -157,13 +173,11 @@ export default function Home() {
     return () => timers.forEach((timer) => window.clearTimeout(timer));
   }, [result]);
 
-  const selectedPreset = getPresetLotteryGame(selectedGameId);
-  const selectedFormatName = selectedPreset?.name ?? "Custom format";
-  const selectedFormatCount = selectedPreset
-    ? selectedPreset.pools.map((pool) => pool.quantity).join("+")
-    : `${customPools.length}P`;
+  const selectedFormatCount = isPool2Enabled
+    ? `${pool1.quantity || "0"}+${pool2.quantity || "0"}`
+    : pool1.quantity || "0";
   const visibleResultPools = result
-    ? getVisibleResultPools(result.pools, visibleNumberCount)
+    ? getVisibleResultPools(getResultPools(result), visibleNumberCount)
     : [];
   const zodiacCalculation = dateOfBirth
     ? calculateZodiacSigns(dateOfBirth)
@@ -183,40 +197,22 @@ export default function Home() {
     setIsRevealing(false);
   }
 
-  function updateCustomPool(
-    id: number,
-    field: Exclude<keyof CustomPoolDraft, "id">,
+  function updatePool(
+    poolNumber: 1 | 2,
+    field: keyof PoolDraft,
     value: string,
   ) {
-    setCustomPools((current) =>
-      current.map((pool) =>
-        pool.id === id ? { ...pool, [field]: value } : pool,
-      ),
-    );
-    resetResult();
-  }
-
-  function addCustomPool() {
-    if (customPools.length >= CUSTOM_POOL_LIMITS.maxPools) return;
-
-    setCustomPools((current) => [
+    const update = (current: PoolDraft) => ({
       ...current,
-      {
-        id: nextCustomPoolId,
-        name: `Pool ${current.length + 1}`,
-        quantity: "1",
-        min: "1",
-        max: "10",
-      },
-    ]);
-    setNextCustomPoolId((current) => current + 1);
-    resetResult();
-  }
+      [field]: value,
+    });
 
-  function removeCustomPool(id: number) {
-    setCustomPools((current) =>
-      current.length > 1 ? current.filter((pool) => pool.id !== id) : current,
-    );
+    if (poolNumber === 1) {
+      setPool1(update);
+    } else {
+      setPool2(update);
+    }
+
     resetResult();
   }
 
@@ -246,25 +242,15 @@ export default function Home() {
       return;
     }
 
-    let customPoolRules: LotteryPoolRule[] | undefined;
+    const poolSetupValidation = validatePoolSetup({
+      pool1: toPoolSettings(pool1),
+      pool2: isPool2Enabled ? toPoolSettings(pool2) : null,
+    });
 
-    if (selectedGameId === CUSTOM_LOTTERY_GAME_ID) {
-      const customPoolValidation = validateCustomPools(
-        customPools.map((pool) => ({
-          name: pool.name,
-          quantity: Number(pool.quantity),
-          min: Number(pool.min),
-          max: Number(pool.max),
-        })),
-      );
-
-      if (!customPoolValidation.ok) {
-        setError(customPoolValidation.error);
-        setIsLoading(false);
-        return;
-      }
-
-      customPoolRules = customPoolValidation.pools;
+    if (!poolSetupValidation.ok) {
+      setError(poolSetupValidation.error);
+      setIsLoading(false);
+      return;
     }
 
     const payload = {
@@ -272,8 +258,7 @@ export default function Home() {
       lastName: String(formData.get("lastName") ?? ""),
       dateOfBirth: submittedDateOfBirth,
       birthCountry: String(formData.get("birthCountry") ?? ""),
-      gameId: selectedGameId,
-      ...(customPoolRules ? { customPools: customPoolRules } : {}),
+      ...poolSetupValidation.setup,
     };
 
     try {
@@ -343,7 +328,7 @@ export default function Home() {
 
         <div className="range-badge">
           <span className="range-number">{selectedFormatCount}</span>
-          <span>{selectedFormatName} format</span>
+          <span>{isPool2Enabled ? "Two number pools" : "One number pool"}</span>
         </div>
       </section>
 
@@ -478,156 +463,158 @@ export default function Home() {
             )}
           </label>
 
-          <label className="field-full">
-            Lottery game
-            <select
-              name="lotteryGame"
-              value={selectedGameId}
-              onChange={(event) => {
-                setSelectedGameId(event.target.value as LotteryGameId);
-                resetResult();
-              }}
-            >
-              {LOTTERY_GAMES.map((game) => (
-                <option key={game.id} value={game.id}>
-                  {game.name}
-                </option>
-              ))}
-              <option value={CUSTOM_LOTTERY_GAME_ID}>Custom format</option>
-            </select>
-          </label>
+          <fieldset className="number-pool field-full">
+            <legend>Pool 1</legend>
+            <div className="pool-section-heading">
+              <strong>Required pool</strong>
+              <span>Always included</span>
+            </div>
+            <div className="pool-fields">
+              <label className="pool-label-field">
+                Label
+                <input
+                  type="text"
+                  value={pool1.name}
+                  onChange={(event) =>
+                    updatePool(1, "name", event.target.value)
+                  }
+                  maxLength={POOL_LIMITS.maxLabelLength}
+                  placeholder="Main numbers"
+                  required
+                />
+              </label>
+              <label>
+                Quantity
+                <input
+                  type="number"
+                  min="1"
+                  max="100"
+                  step="1"
+                  value={pool1.quantity}
+                  onChange={(event) =>
+                    updatePool(1, "quantity", event.target.value)
+                  }
+                  required
+                />
+              </label>
+              <label>
+                Minimum
+                <input
+                  type="number"
+                  min={POOL_LIMITS.minNumber}
+                  max={POOL_LIMITS.maxNumber}
+                  step="1"
+                  value={pool1.min}
+                  onChange={(event) =>
+                    updatePool(1, "min", event.target.value)
+                  }
+                  required
+                />
+              </label>
+              <label>
+                Maximum
+                <input
+                  type="number"
+                  min={POOL_LIMITS.minNumber}
+                  max={POOL_LIMITS.maxNumber}
+                  step="1"
+                  value={pool1.max}
+                  onChange={(event) =>
+                    updatePool(1, "max", event.target.value)
+                  }
+                  required
+                />
+              </label>
+            </div>
+            <span className="field-hint">
+              Choose unique numbers from 0–99. Quantity must fit the selected
+              range.
+            </span>
+          </fieldset>
 
-          {selectedPreset ? (
-            <section className="game-rules field-full" aria-live="polite">
-              <div className="game-rules-heading">
-                <span>Game rules</span>
-                <strong>{selectedPreset.name}</strong>
-              </div>
-              <div className="game-rule-list">
-                {selectedPreset.pools.map((pool) => (
-                  <div className="game-rule" key={pool.name}>
-                    <strong>{pool.name}</strong>
-                    <span>
-                      Choose {pool.quantity} unique{" "}
-                      {pool.quantity === 1 ? "number" : "numbers"} from{" "}
-                      {pool.min}–{pool.max}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </section>
-          ) : (
-            <fieldset className="custom-pools field-full">
-              <legend>Custom number pools</legend>
-
-              <div className="custom-pool-list">
-                {customPools.map((pool, index) => (
-                  <div className="custom-pool" key={pool.id}>
-                    <div className="custom-pool-heading">
-                      <strong>Pool {index + 1}</strong>
-                      <button
-                        className="remove-pool-button"
-                        type="button"
-                        onClick={() => removeCustomPool(pool.id)}
-                        disabled={customPools.length === 1}
-                        aria-label={`Remove pool ${index + 1}`}
-                      >
-                        Remove
-                      </button>
-                    </div>
-
-                    <div className="custom-pool-fields">
-                      <label className="pool-label-field">
-                        Label
-                        <input
-                          type="text"
-                          value={pool.name}
-                          onChange={(event) =>
-                            updateCustomPool(
-                              pool.id,
-                              "name",
-                              event.target.value,
-                            )
-                          }
-                          maxLength={CUSTOM_POOL_LIMITS.maxLabelLength}
-                          placeholder="Main numbers"
-                          required
-                        />
-                      </label>
-                      <label>
-                        Quantity
-                        <input
-                          type="number"
-                          min="1"
-                          max={CUSTOM_POOL_LIMITS.maxTotalQuantity}
-                          step="1"
-                          value={pool.quantity}
-                          onChange={(event) =>
-                            updateCustomPool(
-                              pool.id,
-                              "quantity",
-                              event.target.value,
-                            )
-                          }
-                          required
-                        />
-                      </label>
-                      <label>
-                        Minimum
-                        <input
-                          type="number"
-                          min={CUSTOM_POOL_LIMITS.minNumber}
-                          max={CUSTOM_POOL_LIMITS.maxNumber}
-                          step="1"
-                          value={pool.min}
-                          onChange={(event) =>
-                            updateCustomPool(
-                              pool.id,
-                              "min",
-                              event.target.value,
-                            )
-                          }
-                          required
-                        />
-                      </label>
-                      <label>
-                        Maximum
-                        <input
-                          type="number"
-                          min={CUSTOM_POOL_LIMITS.minNumber}
-                          max={CUSTOM_POOL_LIMITS.maxNumber}
-                          step="1"
-                          value={pool.max}
-                          onChange={(event) =>
-                            updateCustomPool(
-                              pool.id,
-                              "max",
-                              event.target.value,
-                            )
-                          }
-                          required
-                        />
-                      </label>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <button
-                className="add-pool-button"
-                type="button"
-                onClick={addCustomPool}
-                disabled={customPools.length >= CUSTOM_POOL_LIMITS.maxPools}
-              >
-                <span aria-hidden="true">+</span> Add number pool
-              </button>
-              <span className="field-hint">
-                Add up to {CUSTOM_POOL_LIMITS.maxPools} pools and choose up to{" "}
-                {CUSTOM_POOL_LIMITS.maxTotalQuantity} numbers in total. Labels
-                must be unique.
-              </span>
-            </fieldset>
-          )}
+          <fieldset
+            className={`number-pool field-full${
+              isPool2Enabled ? "" : " pool-disabled"
+            }`}
+          >
+            <legend>Pool 2</legend>
+            <label className="pool-toggle">
+              <input
+                type="checkbox"
+                checked={isPool2Enabled}
+                onChange={(event) => {
+                  setIsPool2Enabled(event.target.checked);
+                  resetResult();
+                }}
+                aria-controls="pool-2-fields"
+              />
+              <span>Enable optional Pool 2</span>
+            </label>
+            <div className="pool-fields" id="pool-2-fields">
+              <label className="pool-label-field">
+                Label
+                <input
+                  type="text"
+                  value={pool2.name}
+                  onChange={(event) =>
+                    updatePool(2, "name", event.target.value)
+                  }
+                  maxLength={POOL_LIMITS.maxLabelLength}
+                  placeholder="Bonus numbers"
+                  disabled={!isPool2Enabled}
+                  required={isPool2Enabled}
+                />
+              </label>
+              <label>
+                Quantity
+                <input
+                  type="number"
+                  min="1"
+                  max="100"
+                  step="1"
+                  value={pool2.quantity}
+                  onChange={(event) =>
+                    updatePool(2, "quantity", event.target.value)
+                  }
+                  disabled={!isPool2Enabled}
+                  required={isPool2Enabled}
+                />
+              </label>
+              <label>
+                Minimum
+                <input
+                  type="number"
+                  min={POOL_LIMITS.minNumber}
+                  max={POOL_LIMITS.maxNumber}
+                  step="1"
+                  value={pool2.min}
+                  onChange={(event) =>
+                    updatePool(2, "min", event.target.value)
+                  }
+                  disabled={!isPool2Enabled}
+                  required={isPool2Enabled}
+                />
+              </label>
+              <label>
+                Maximum
+                <input
+                  type="number"
+                  min={POOL_LIMITS.minNumber}
+                  max={POOL_LIMITS.maxNumber}
+                  step="1"
+                  value={pool2.max}
+                  onChange={(event) =>
+                    updatePool(2, "max", event.target.value)
+                  }
+                  disabled={!isPool2Enabled}
+                  required={isPool2Enabled}
+                />
+              </label>
+            </div>
+            <span className="field-hint">
+              Leave Pool 2 disabled for a single-pool result.
+            </span>
+          </fieldset>
 
           <button
             className="continue-button field-full"
@@ -667,9 +654,14 @@ export default function Home() {
             ) : result ? (
               <>
                 <div className="draw-results">
-                  {visibleResultPools.map((pool) => (
-                    <section className="draw-result-pool" key={pool.name}>
-                      <h3>{pool.name}</h3>
+                  {visibleResultPools.map((pool, index) => (
+                    <section
+                      className="draw-result-pool"
+                      key={`${index}-${pool.name}`}
+                    >
+                      <h3>
+                        Pool {index + 1} · {pool.name}
+                      </h3>
                       <div className="draw-pool-balls">
                         {pool.numbers.map((number) => (
                           <span className="draw-result-ball" key={number}>

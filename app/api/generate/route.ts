@@ -1,13 +1,12 @@
 ﻿import { NextResponse } from "next/server";
 
 import {
-  CUSTOM_LOTTERY_GAME_ID,
-  getPresetLotteryGame,
-  validateCustomPools,
+  validatePoolSetup,
   type LotteryGenerationResult,
-  type LotteryPoolRule,
+  type LotteryPoolSettings,
+  type LotteryPoolSetup,
   type LotteryResultPool,
-} from "@/lib/lottery-games";
+} from "@/lib/lottery-pools";
 import { calculateZodiacSigns } from "@/lib/zodiac";
 
 function readText(value: unknown, maxLength: number): string {
@@ -75,34 +74,89 @@ type GeneratedResultValidation =
   | {
       ok: false;
       issue: string;
-      poolIndex?: number;
+      pool?: "pool1" | "pool2";
       expectedCount?: number;
       receivedCount?: number;
     };
+
+type GeneratedPoolValidation =
+  | { ok: true; pool: LotteryResultPool }
+  | Exclude<GeneratedResultValidation, { ok: true }>;
 
 function normalizePoolName(value: string) {
   return value.trim().replace(/\s+/g, " ").toLocaleLowerCase("en-US");
 }
 
-function validateGeneratedResult(
-  generated: Record<string, unknown>,
-  poolRules: readonly LotteryPoolRule[],
-): GeneratedResultValidation {
-  const generatedPools = generated.pools;
-  const reading = generated.reading;
-
-  if (!Array.isArray(generatedPools)) {
-    return { ok: false, issue: "pools-not-array" };
+function validateGeneratedPool(
+  value: unknown,
+  rule: LotteryPoolSettings,
+  pool: "pool1" | "pool2",
+): GeneratedPoolValidation {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return { ok: false, issue: "pool-object", pool };
   }
 
-  if (generatedPools.length !== poolRules.length) {
+  const generatedPool = value as Record<string, unknown>;
+  const poolName = generatedPool.name;
+  const numbers = generatedPool.numbers;
+
+  if (
+    typeof poolName !== "string" ||
+    normalizePoolName(poolName) !== normalizePoolName(rule.name)
+  ) {
+    return { ok: false, issue: "pool-name", pool };
+  }
+
+  if (!Array.isArray(numbers)) {
+    return { ok: false, issue: "numbers-not-array", pool };
+  }
+
+  if (numbers.length !== rule.quantity) {
     return {
       ok: false,
-      issue: "pool-count",
-      expectedCount: poolRules.length,
-      receivedCount: generatedPools.length,
+      issue: "number-count",
+      pool,
+      expectedCount: rule.quantity,
+      receivedCount: numbers.length,
     };
   }
+
+  if (
+    !numbers.every(
+      (number) => typeof number === "number" && Number.isInteger(number),
+    )
+  ) {
+    return { ok: false, issue: "non-integer", pool };
+  }
+
+  const integerNumbers = numbers as number[];
+
+  if (
+    !integerNumbers.every((number) =>
+      isIntegerInRange(number, rule.min, rule.max),
+    )
+  ) {
+    return { ok: false, issue: "out-of-range", pool };
+  }
+
+  if (new Set(integerNumbers).size !== rule.quantity) {
+    return { ok: false, issue: "duplicate", pool };
+  }
+
+  return {
+    ok: true,
+    pool: {
+      name: rule.name,
+      numbers: [...integerNumbers].sort((a, b) => a - b),
+    },
+  };
+}
+
+function validateGeneratedResult(
+  generated: Record<string, unknown>,
+  setup: LotteryPoolSetup,
+): GeneratedResultValidation {
+  const reading = generated.reading;
 
   if (
     typeof reading !== "string" ||
@@ -112,120 +166,99 @@ function validateGeneratedResult(
     return { ok: false, issue: "reading" };
   }
 
-  const validatedPools: LotteryResultPool[] = [];
+  const pool1Validation = validateGeneratedPool(
+    generated.pool1,
+    setup.pool1,
+    "pool1",
+  );
 
-  for (const [poolIndex, rule] of poolRules.entries()) {
-    const rawPool = generatedPools[poolIndex];
+  if (!pool1Validation.ok) {
+    return pool1Validation;
+  }
 
-    if (!rawPool || typeof rawPool !== "object" || Array.isArray(rawPool)) {
-      return { ok: false, issue: "pool-object", poolIndex };
+  if (setup.pool2 === null) {
+    if (generated.pool2 !== null) {
+      return { ok: false, issue: "pool2-not-null", pool: "pool2" };
     }
 
-    const generatedPool = rawPool as Record<string, unknown>;
-    const poolName = generatedPool.name;
-    const numbers = generatedPool.numbers;
+    return {
+      ok: true,
+      result: {
+        pool1: pool1Validation.pool,
+        pool2: null,
+        reading: reading.trim(),
+      },
+    };
+  }
 
-    if (
-      typeof poolName !== "string" ||
-      normalizePoolName(poolName) !== normalizePoolName(rule.name)
-    ) {
-      return { ok: false, issue: "pool-name", poolIndex };
-    }
+  const pool2Validation = validateGeneratedPool(
+    generated.pool2,
+    setup.pool2,
+    "pool2",
+  );
 
-    if (!Array.isArray(numbers)) {
-      return { ok: false, issue: "numbers-not-array", poolIndex };
-    }
-
-    if (numbers.length !== rule.quantity) {
-      return {
-        ok: false,
-        issue: "number-count",
-        poolIndex,
-        expectedCount: rule.quantity,
-        receivedCount: numbers.length,
-      };
-    }
-
-    if (!numbers.every((number) => typeof number === "number" && Number.isInteger(number))) {
-      return { ok: false, issue: "non-integer", poolIndex };
-    }
-
-    const integerNumbers = numbers as number[];
-
-    if (
-      !integerNumbers.every((number) =>
-        isIntegerInRange(number, rule.min, rule.max),
-      )
-    ) {
-      return { ok: false, issue: "out-of-range", poolIndex };
-    }
-
-    if (new Set(integerNumbers).size !== rule.quantity) {
-      return { ok: false, issue: "duplicate", poolIndex };
-    }
-
-    validatedPools.push({
-      name: rule.name,
-      numbers: [...integerNumbers].sort((a, b) => a - b),
-    });
+  if (!pool2Validation.ok) {
+    return pool2Validation;
   }
 
   return {
     ok: true,
-    result: { pools: validatedPools, reading: reading.trim() },
+    result: {
+      pool1: pool1Validation.pool,
+      pool2: pool2Validation.pool,
+      reading: reading.trim(),
+    },
   };
 }
 
-function buildOllamaResponseSchema(poolRules: readonly LotteryPoolRule[]) {
+function buildPoolSchema(pool: LotteryPoolSettings) {
   return {
     type: "object",
     properties: {
-      pools: {
+      name: { type: "string", enum: [pool.name] },
+      numbers: {
         type: "array",
-        minItems: poolRules.length,
-        maxItems: poolRules.length,
+        minItems: pool.quantity,
+        maxItems: pool.quantity,
+        uniqueItems: true,
         items: {
-          oneOf: poolRules.map((pool) => ({
-            type: "object",
-            properties: {
-              name: { type: "string", enum: [pool.name] },
-              numbers: {
-                type: "array",
-                minItems: pool.quantity,
-                maxItems: pool.quantity,
-                uniqueItems: true,
-                items: {
-                  type: "integer",
-                  minimum: pool.min,
-                  maximum: pool.max,
-                },
-              },
-            },
-            required: ["name", "numbers"],
-            additionalProperties: false,
-          })),
+          type: "integer",
+          minimum: pool.min,
+          maximum: pool.max,
         },
       },
+    },
+    required: ["name", "numbers"],
+    additionalProperties: false,
+  };
+}
+
+function buildOllamaResponseSchema(setup: LotteryPoolSetup) {
+  return {
+    type: "object",
+    properties: {
+      pool1: buildPoolSchema(setup.pool1),
+      pool2: setup.pool2 ? buildPoolSchema(setup.pool2) : { type: "null" },
       reading: { type: "string", minLength: 1, maxLength: 1000 },
     },
-    required: ["pools", "reading"],
+    required: ["pool1", "pool2", "reading"],
     additionalProperties: false,
   };
 }
 
 function invalidOllamaResult(
-  gameId: string,
+  pool2Enabled: boolean,
   validation: Omit<Extract<GeneratedResultValidation, { ok: false }>, "ok">,
 ) {
   console.error("Ollama result validation failed:", {
-    gameId,
+    pool2Enabled,
     ...validation,
   });
 
   return NextResponse.json(
     {
       error:
-        "The local Ollama model returned a result that did not match the selected lottery rules. Please try again.",
+        "The local Ollama model returned a result that did not match the selected pool settings. Please try again.",
     },
     { status: 502 },
   );
@@ -257,9 +290,8 @@ export async function POST(request: Request) {
   const lastName = readText(input.lastName, 80);
   const dateOfBirth = readText(input.dateOfBirth, 20);
   const birthCountry = readText(input.birthCountry, 100);
-  const gameId = readText(input.gameId, 50);
 
-  if (!firstName || !lastName || !dateOfBirth || !birthCountry || !gameId) {
+  if (!firstName || !lastName || !dateOfBirth || !birthCountry) {
     return NextResponse.json(
       { error: "Please complete all required fields." },
       { status: 400 },
@@ -287,34 +319,19 @@ export async function POST(request: Request) {
     );
   }
 
-  let gameName: string;
-  let poolRules: readonly LotteryPoolRule[];
+  const poolSetupValidation = validatePoolSetup({
+    pool1: input.pool1,
+    pool2: input.pool2,
+  });
 
-  if (gameId === CUSTOM_LOTTERY_GAME_ID) {
-    const customPoolValidation = validateCustomPools(input.customPools);
-
-    if (!customPoolValidation.ok) {
-      return NextResponse.json(
-        { error: customPoolValidation.error },
-        { status: 400 },
-      );
-    }
-
-    gameName = "Custom format";
-    poolRules = customPoolValidation.pools;
-  } else {
-    const presetGame = getPresetLotteryGame(gameId);
-
-    if (!presetGame) {
-      return NextResponse.json(
-        { error: "Choose a valid lottery game." },
-        { status: 400 },
-      );
-    }
-
-    gameName = presetGame.name;
-    poolRules = presetGame.pools;
+  if (!poolSetupValidation.ok) {
+    return NextResponse.json(
+      { error: poolSetupValidation.error },
+      { status: 400 },
+    );
   }
+
+  const poolSetup = poolSetupValidation.setup;
 
   const userDetails = {
     firstName,
@@ -322,26 +339,27 @@ export async function POST(request: Request) {
     countryOfBirth: birthCountry,
     westernZodiac: `${zodiacCalculation.western.name} ${zodiacCalculation.western.symbol}`,
     chineseZodiac: `${zodiacCalculation.chinese.name} ${zodiacCalculation.chinese.symbol}`,
-    lotteryGame: gameName,
   };
 
+  const exampleNumbers = (pool: LotteryPoolSettings) =>
+    Array.from({ length: pool.quantity }, (_, index) => pool.min + index);
   const responseExample = {
-    pools: poolRules.map((pool) => ({
-      name: pool.name,
-      numbers: Array.from(
-        { length: pool.quantity },
-        (_, index) => pool.min + index,
-      ),
-    })),
+    pool1: {
+      name: poolSetup.pool1.name,
+      numbers: exampleNumbers(poolSetup.pool1),
+    },
+    pool2: poolSetup.pool2
+      ? {
+          name: poolSetup.pool2.name,
+          numbers: exampleNumbers(poolSetup.pool2),
+        }
+      : null,
     reading: "A short personal reading.",
   };
-  const poolRequirements = poolRules
-    .map(
-      (pool, index) =>
-        `${index + 1}. ${JSON.stringify(pool.name)}: exactly ${pool.quantity} unique integers from ${pool.min} to ${pool.max}.`,
-    )
-    .join("\n");
-  const responseSchema = buildOllamaResponseSchema(poolRules);
+  const pool2Requirement = poolSetup.pool2
+    ? `Pool 2 must be named ${JSON.stringify(poolSetup.pool2.name)} and contain exactly ${poolSetup.pool2.quantity} unique integers from ${poolSetup.pool2.min} to ${poolSetup.pool2.max}.`
+    : "Pool 2 is disabled, so pool2 must be null.";
+  const responseSchema = buildOllamaResponseSchema(poolSetup);
 
   const systemPrompt = `
 Create one astrology-inspired lottery suggestion for creative entertainment only. Astrology does not predict results or improve the odds.
@@ -349,10 +367,10 @@ Create one astrology-inspired lottery suggestion for creative entertainment only
 Return exactly one JSON object with this structure:
 ${JSON.stringify(responseExample)}
 
-Use exactly these pools in this order and copy each quoted name exactly:
-${poolRequirements}
+Pool 1 must be named ${JSON.stringify(poolSetup.pool1.name)} and contain exactly ${poolSetup.pool1.quantity} unique integers from ${poolSetup.pool1.min} to ${poolSetup.pool1.max}.
+${pool2Requirement}
 
-Use integer JSON numbers, sort each pool, and never repeat a number within one pool. A number may appear in different pools. Keep the reading warm and brief, consider both zodiac systems, and do not mention the person's full name or date of birth. Output no Markdown or text outside the JSON object.
+Use integer JSON numbers, sort each enabled pool, and never repeat a number within one pool. Numbers may overlap between Pool 1 and Pool 2. Copy each pool name exactly. Keep the reading warm and brief, consider both zodiac systems, and do not mention the person's full name or date of birth. Output no Markdown or text outside the JSON object.
 `;
 
   try {
@@ -398,13 +416,15 @@ Use integer JSON numbers, sort each pool, and never repeat a number within one p
     const generated = parseJsonContent(ollamaData.message?.content);
 
     if (!generated) {
-      return invalidOllamaResult(gameId, { issue: "invalid-json" });
+      return invalidOllamaResult(poolSetup.pool2 !== null, {
+        issue: "invalid-json",
+      });
     }
 
-    const validation = validateGeneratedResult(generated, poolRules);
+    const validation = validateGeneratedResult(generated, poolSetup);
 
     if (!validation.ok) {
-      return invalidOllamaResult(gameId, validation);
+      return invalidOllamaResult(poolSetup.pool2 !== null, validation);
     }
 
     return NextResponse.json(validation.result);

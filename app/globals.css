@@ -346,9 +346,11 @@ textarea {
   color: #ffb4b4;
 }
 
-.game-rules,
-.custom-pools {
+.number-pool {
+  display: flex;
   min-width: 0;
+  flex-direction: column;
+  gap: 11px;
   margin: 0;
   padding: 13px;
   border: 1px solid rgb(156 245 231 / 18%);
@@ -356,15 +358,26 @@ textarea {
   background: rgb(5 10 25 / 38%);
 }
 
-.game-rules-heading,
-.custom-pool-heading {
+.number-pool legend {
+  padding: 0 6px;
+  color: #e4e9f4;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pool-section-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 
-.game-rules-heading > span {
+.pool-section-heading strong {
+  color: var(--accent);
+  font-size: 11px;
+}
+
+.pool-section-heading span {
   color: #8d99b0;
   font-size: 9px;
   font-weight: 700;
@@ -372,124 +385,48 @@ textarea {
   text-transform: uppercase;
 }
 
-.game-rules-heading > strong {
-  color: var(--accent);
-  font-size: 12px;
-}
-
-.game-rule-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.game-rule {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 3px;
-  padding: 9px 10px;
-  border: 1px solid rgb(193 202 221 / 12%);
-  border-radius: 8px;
-  background: rgb(156 245 231 / 5%);
-}
-
-.game-rule strong {
-  color: #f4f7ff;
-  font-size: 12px;
-}
-
-.game-rule span {
-  color: #9da9c0;
-  font-size: 11px;
-  line-height: 1.4;
-}
-
-.custom-pools {
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-}
-
-.custom-pools legend {
-  padding: 0 6px;
-  color: #e4e9f4;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.custom-pool-list {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.custom-pool {
-  padding: 11px;
-  border: 1px solid rgb(193 202 221 / 13%);
-  border-radius: 9px;
-  background: rgb(156 245 231 / 4%);
-}
-
-.custom-pool-heading {
-  margin-bottom: 10px;
-}
-
-.custom-pool-heading strong {
-  color: var(--accent);
-  font-size: 11px;
-}
-
-.custom-pool-fields {
+.pool-fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
   gap: 9px;
 }
 
-.custom-pool-fields .pool-label-field {
+.pool-fields .pool-label-field {
   grid-column: 1 / -1;
 }
 
-.remove-pool-button,
-.add-pool-button {
-  border: 1px solid rgb(156 245 231 / 24%);
-  border-radius: 8px;
-  background: rgb(156 245 231 / 7%);
-  color: var(--accent);
-  cursor: pointer;
-  font-size: 11px;
-  font-weight: 700;
-  transition:
-    background 160ms ease,
-    border-color 160ms ease;
-}
-
-.remove-pool-button {
-  padding: 5px 8px;
-}
-
-.add-pool-button {
+.form-grid .pool-toggle {
+  display: inline-flex;
   align-self: flex-start;
-  padding: 8px 11px;
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
 }
 
-.remove-pool-button:hover:not(:disabled),
-.add-pool-button:hover:not(:disabled) {
-  border-color: rgb(156 245 231 / 48%);
-  background: rgb(156 245 231 / 12%);
+.form-grid .pool-toggle input {
+  width: 17px;
+  height: 17px;
+  min-height: 0;
+  flex: 0 0 17px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
 }
 
-.remove-pool-button:focus-visible,
-.add-pool-button:focus-visible {
-  outline: 3px solid rgb(156 245 231 / 24%);
+.form-grid .pool-toggle input:focus-visible {
+  outline: 3px solid rgb(156 245 231 / 30%);
   outline-offset: 2px;
 }
 
-.remove-pool-button:disabled,
-.add-pool-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.45;
+.pool-disabled {
+  border-color: rgb(193 202 221 / 12%);
+}
+
+.pool-disabled .pool-fields,
+.pool-disabled > .field-hint {
+  opacity: 0.48;
 }
 
 .continue-button {
