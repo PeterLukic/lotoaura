@@ -1,19 +1,6 @@
 ﻿import { NextResponse } from "next/server";
 
-const zodiacSigns = new Set([
-  "Aries",
-  "Taurus",
-  "Gemini",
-  "Cancer",
-  "Leo",
-  "Virgo",
-  "Libra",
-  "Scorpio",
-  "Sagittarius",
-  "Capricorn",
-  "Aquarius",
-  "Pisces",
-]);
+import { calculateZodiacSigns } from "@/lib/zodiac";
 
 function readText(value: unknown, maxLength: number): string {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
@@ -83,8 +70,6 @@ export async function POST(request: Request) {
   const firstName = readText(input.firstName, 80);
   const lastName = readText(input.lastName, 80);
   const dateOfBirth = readText(input.dateOfBirth, 20);
-  const zodiacSign = readText(input.zodiacSign, 20);
-  const birthCity = readText(input.birthCity, 100);
   const birthCountry = readText(input.birthCountry, 100);
   const minNumber = input.minNumber;
   const maxNumber = input.maxNumber;
@@ -93,13 +78,32 @@ export async function POST(request: Request) {
   if (
     !firstName ||
     !lastName ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) ||
-    !zodiacSigns.has(zodiacSign) ||
-    !birthCity ||
+    !dateOfBirth ||
     !birthCountry
   ) {
     return NextResponse.json(
       { error: "Please complete all required fields." },
+      { status: 400 },
+    );
+  }
+
+  const zodiacCalculation = calculateZodiacSigns(dateOfBirth);
+
+  if (!zodiacCalculation.ok) {
+    return NextResponse.json(
+      { error: zodiacCalculation.error },
+      {
+        status:
+          zodiacCalculation.code === "calendar-unavailable" ? 500 : 400,
+      },
+    );
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+
+  if (dateOfBirth > today) {
+    return NextResponse.json(
+      { error: "Date of birth cannot be in the future." },
       { status: 400 },
     );
   }
@@ -132,10 +136,9 @@ export async function POST(request: Request) {
   const userDetails = {
     firstName,
     lastName,
-    dateOfBirth,
-    zodiacSign,
-    birthCity,
-    birthCountry,
+    countryOfBirth: birthCountry,
+    westernZodiac: `${zodiacCalculation.western.name} ${zodiacCalculation.western.symbol}`,
+    chineseZodiac: `${zodiacCalculation.chinese.name} ${zodiacCalculation.chinese.symbol}`,
     minNumber,
     maxNumber,
     quantity,
@@ -144,7 +147,7 @@ export async function POST(request: Request) {
   const systemPrompt = `
 You are LotoAura, an assistant that creates horoscope-inspired number suggestions for entertainment.
 
-Use the person's zodiac sign and personal details only as creative inspiration. Do not claim astrology predicts lottery results, improves the odds, or guarantees a win.
+Use the person's Western zodiac, Chinese zodiac, and personal details only as creative inspiration. Do not claim astrology predicts lottery results, improves the odds, or guarantees a win.
 
 Return only valid JSON in this exact shape:
 {"numbers":[1,2,3],"reading":"A short personal interpretation."}
@@ -154,7 +157,8 @@ Rules:
 - Every number must be a unique integer from ${minNumber} to ${maxNumber}, inclusive.
 - Sort the numbers from lowest to highest.
 - Make the reading warm, personal, and brief.
-- Do not repeat the person's full name or date of birth.
+- Consider both zodiac systems in the interpretation.
+- Do not repeat the person's full name or infer or mention their date of birth.
 - Do not include Markdown or text outside the JSON.
 `;
 

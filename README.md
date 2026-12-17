@@ -18,6 +18,12 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
+## Zodiac date handling
+
+Birth dates are accepted as date-only `YYYY-MM-DD` values from January 1, 1901 through December 31, 2100. Future dates are rejected. The supported range follows the [Hong Kong Observatory Gregorian-Lunar conversion tables](https://www.hko.gov.hk/en/gts/time/conversion.htm), which cover 1901-2100.
+
+The Chinese zodiac calculation uses the Chinese calendar `relatedYear` returned by `Intl.DateTimeFormat`, as [documented by MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/formatToParts#named_years). Because `relatedYear` changes on the first day of the lunar year, dates before Lunar New Year remain in the preceding zodiac year. The implementation parses and validates the Gregorian fields directly, then performs calendar conversion at noon UTC with the formatter fixed to UTC so a timezone conversion cannot move the submitted birth date to an adjacent day.
+
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
 ## Learn More

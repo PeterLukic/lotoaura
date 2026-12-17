@@ -2,6 +2,13 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 
+import {
+  calculateZodiacSigns,
+  MAX_SUPPORTED_BIRTH_DATE,
+  MIN_SUPPORTED_BIRTH_DATE,
+  SUPPORTED_BIRTH_DATE_RANGE,
+} from "@/lib/zodiac";
+
 type GenerationResult = {
   numbers: number[];
   reading: string;
@@ -12,6 +19,14 @@ type Country = {
   name: string;
 };
 
+function getLocalDateOnly(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
 export default function Home() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
@@ -19,7 +34,8 @@ export default function Home() {
   const [countries, setCountries] = useState<Country[]>([]);
   const [countriesLoading, setCountriesLoading] = useState(true);
   const [selectedCountryCode, setSelectedCountryCode] = useState("");
-  const [birthCity, setBirthCity] = useState("");
+  const [dateOfBirth, setDateOfBirth] = useState("");
+  const [todayDate, setTodayDate] = useState(MAX_SUPPORTED_BIRTH_DATE);
   const [result, setResult] = useState<GenerationResult | null>(null);
   const [visibleNumbers, setVisibleNumbers] = useState<number[]>([]);
   const [isRevealing, setIsRevealing] = useState(false);
@@ -28,6 +44,14 @@ export default function Home() {
   ]);
   const [minNumber, setMinNumber] = useState("0");
   const [maxNumber, setMaxNumber] = useState("99");
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setTodayDate(getLocalDateOnly(new Date()));
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     async function loadCountries() {
@@ -92,6 +116,17 @@ export default function Home() {
     Number.isInteger(min) && Number.isInteger(max) && max >= min
       ? max - min + 1
       : 1;
+  const zodiacCalculation = dateOfBirth
+    ? calculateZodiacSigns(dateOfBirth)
+    : null;
+  const birthDateError =
+    dateOfBirth && dateOfBirth > todayDate
+      ? "Date of birth cannot be in the future."
+      : zodiacCalculation && !zodiacCalculation.ok
+        ? zodiacCalculation.error
+        : "";
+  const zodiacSigns =
+    zodiacCalculation?.ok && !birthDateError ? zodiacCalculation : null;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -103,6 +138,22 @@ export default function Home() {
 
     const formData = new FormData(event.currentTarget);
     const quantity = Number(formData.get("quantity"));
+    const submittedDateOfBirth = String(formData.get("dateOfBirth") ?? "");
+    const submittedZodiacCalculation = calculateZodiacSigns(
+      submittedDateOfBirth,
+    );
+
+    if (!submittedZodiacCalculation.ok) {
+      setError(submittedZodiacCalculation.error);
+      setIsLoading(false);
+      return;
+    }
+
+    if (submittedDateOfBirth > getLocalDateOnly(new Date())) {
+      setError("Date of birth cannot be in the future.");
+      setIsLoading(false);
+      return;
+    }
 
     if (
       !Number.isInteger(min) ||
@@ -127,9 +178,7 @@ export default function Home() {
     const payload = {
       firstName: String(formData.get("firstName") ?? ""),
       lastName: String(formData.get("lastName") ?? ""),
-      dateOfBirth: String(formData.get("dateOfBirth") ?? ""),
-      zodiacSign: String(formData.get("zodiacSign") ?? ""),
-      birthCity: String(formData.get("birthCity") ?? ""),
+      dateOfBirth: submittedDateOfBirth,
       birthCountry: String(formData.get("birthCountry") ?? ""),
       minNumber: min,
       maxNumber: max,
@@ -239,51 +288,49 @@ export default function Home() {
 
           <label>
             Date of birth
-            <input name="dateOfBirth" type="date" required />
-          </label>
-
-          <label>
-            Zodiac sign
-            <select name="zodiacSign" required defaultValue="">
-              <option value="" disabled>
-                Select your sign
-              </option>
-              <option>Aries</option>
-              <option>Taurus</option>
-              <option>Gemini</option>
-              <option>Cancer</option>
-              <option>Leo</option>
-              <option>Virgo</option>
-              <option>Libra</option>
-              <option>Scorpio</option>
-              <option>Sagittarius</option>
-              <option>Capricorn</option>
-              <option>Aquarius</option>
-              <option>Pisces</option>
-            </select>
-          </label>
-
-          <label>
-            City of birth
             <input
-              name="birthCity"
-              type="text"
-              placeholder="City"
-              autoComplete="address-level2"
-              maxLength={100}
-              pattern="[\p{L}\p{M}\s.'’-]+"
-              title="Use letters, spaces, hyphens, or apostrophes. Numbers are not allowed."
-              value={birthCity}
-              onChange={(event) =>
-                setBirthCity(
-                  event.target.value.replace(/[^\p{L}\p{M}\s.'’-]/gu, ""),
-                )
-              }
+              name="dateOfBirth"
+              type="date"
+              min={MIN_SUPPORTED_BIRTH_DATE}
+              max={todayDate}
+              value={dateOfBirth}
+              onChange={(event) => setDateOfBirth(event.target.value)}
+              aria-describedby="zodiac-summary"
               required
             />
           </label>
 
-          <label>
+          <div
+            className="zodiac-summary"
+            id="zodiac-summary"
+            aria-live="polite"
+          >
+            {zodiacSigns ? (
+              <>
+                <p>
+                  <span>Western zodiac:</span> {zodiacSigns.western.name}{" "}
+                  <b aria-hidden="true">{zodiacSigns.western.symbol}</b>
+                </p>
+                <p>
+                  <span>Chinese zodiac:</span> {zodiacSigns.chinese.name}{" "}
+                  <b aria-hidden="true">{zodiacSigns.chinese.symbol}</b>
+                </p>
+              </>
+            ) : (
+              <p
+                className={birthDateError ? "zodiac-error" : "zodiac-prompt"}
+                role={birthDateError ? "alert" : undefined}
+              >
+                {birthDateError ||
+                  "Choose your date of birth to calculate both zodiac signs."}
+              </p>
+            )}
+            <span className="field-hint">
+              Supported dates: {SUPPORTED_BIRTH_DATE_RANGE}.
+            </span>
+          </div>
+
+          <label className="field-full">
             Country of birth
             <select
               name="birthCountry"
@@ -299,7 +346,6 @@ export default function Home() {
                 );
 
                 setSelectedCountryCode(country?.code ?? "");
-                setBirthCity("");
               }}
               disabled={countriesLoading || countries.length === 0}
               autoComplete="country-name"

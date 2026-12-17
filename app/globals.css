@@ -273,6 +273,46 @@ textarea {
   text-underline-offset: 3px;
 }
 
+.zodiac-summary {
+  display: flex;
+  min-height: 77px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 12px;
+  border: 1px solid rgb(156 245 231 / 22%);
+  border-radius: 9px;
+  background: rgb(156 245 231 / 6%);
+  color: #f4f7ff;
+  font-size: 13px;
+}
+
+.zodiac-summary p {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.zodiac-summary p > span {
+  color: #c1cadd;
+}
+
+.zodiac-summary b {
+  color: var(--accent);
+  font-size: 16px;
+}
+
+.zodiac-summary .field-hint {
+  margin: 2px 0 0;
+}
+
+.zodiac-prompt {
+  color: #c1cadd;
+}
+
+.zodiac-error {
+  color: #ffb4b4;
+}
+
 .continue-button {
   display: flex;
   min-height: 49px;
