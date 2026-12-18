@@ -301,406 +301,483 @@ export default function Home() {
 
   return (
     <main className="page-shell">
-      <section className="intro">
-        <div className="brand">
-          <span className="brand-icon">✦</span>
-          <span>
-            Loto<span className="brand-light">Aura</span>
-          </span>
-        </div>
-
-        <p className="eyebrow">AI-INSPIRED LUCKY NUMBERS</p>
-
-        <h1>
-          Your story.
-          <br />
-          Your <span>lucky numbers.</span>
-        </h1>
-
-
-
-        <p className="intro-text">
-          Share a few details about yourself. LotoAura will use your horoscope
-          to create a personal number reading.
-        </p>
-
-
-
-        <div className="range-badge">
-          <span className="range-number">{selectedFormatCount}</span>
-          <span>{isPool2Enabled ? "Two number pools" : "One number pool"}</span>
-        </div>
-      </section>
-
-
-      <section className="form-card">
-        <div className="form-heading">
-          <p className="eyebrow">YOUR PERSONAL READING</p>
-          <h2>Tell us about yourself</h2>
-          <p>We’ll use these details to prepare your AI-inspired result.</p>
-        </div>
-
-
-
-        <div className="draw-stage" aria-live="polite"></div>
-
-
-        <form className="form-grid" onSubmit={handleSubmit}>
-          <label>
-            First name
-            <input
-              name="firstName"
-              type="text"
-              placeholder="Your first name"
-              autoComplete="given-name"
-              maxLength={80}
-              required
-            />
-          </label>
-
-          <label>
-            Last name
-            <input
-              name="lastName"
-              type="text"
-              placeholder="Your last name"
-              autoComplete="family-name"
-              maxLength={80}
-              required
-            />
-          </label>
-
-          <label>
-            Date of birth
-            <input
-              name="dateOfBirth"
-              type="date"
-              min={MIN_SUPPORTED_BIRTH_DATE}
-              max={todayDate}
-              value={dateOfBirth}
-              onChange={(event) => setDateOfBirth(event.target.value)}
-              aria-describedby="zodiac-summary"
-              required
-            />
-          </label>
-
-          <div
-            className="zodiac-summary"
-            id="zodiac-summary"
-            aria-live="polite"
-          >
-            {zodiacSigns ? (
-              <>
-                <div className="zodiac-sign">
-                  <span className="zodiac-symbol" aria-hidden="true">
-                    {zodiacSigns.western.symbol}
-                  </span>
-                  <span className="zodiac-details">
-                    <span className="zodiac-label">Western zodiac</span>
-                    <strong className="zodiac-name">
-                      {zodiacSigns.western.name}
-                    </strong>
-                  </span>
-                </div>
-                <div className="zodiac-sign">
-                  <span className="zodiac-symbol" aria-hidden="true">
-                    {zodiacSigns.chinese.symbol}
-                  </span>
-                  <span className="zodiac-details">
-                    <span className="zodiac-label">Chinese zodiac</span>
-                    <strong className="zodiac-name">
-                      {zodiacSigns.chinese.name}
-                    </strong>
-                  </span>
-                </div>
-              </>
-            ) : (
-              <p
-                className={birthDateError ? "zodiac-error" : "zodiac-prompt"}
-                role={birthDateError ? "alert" : undefined}
-              >
-                {birthDateError ||
-                  "Choose your date of birth to calculate both zodiac signs."}
-              </p>
-            )}
+      <header className="site-header">
+        <div className="header-copy">
+          <div className="brand" aria-label="LotoAura">
+            <span className="brand-icon" aria-hidden="true">
+              ✦
+            </span>
+            <span className="brand-wordmark">
+              Loto<span className="brand-light">Aura</span>
+            </span>
           </div>
 
-          <label className="field-full">
-            Country of birth
-            <select
-              name="birthCountry"
-              required
-              value={
-                countries.find(
-                  (country) => country.code === selectedCountryCode,
-                )?.name ?? ""
-              }
-              onChange={(event) => {
-                const country = countries.find(
-                  (item) => item.name === event.target.value,
-                );
+          <div className="intro-copy">
+            <p className="eyebrow">AI-INSPIRED LUCKY NUMBERS</p>
+            <h1>
+              Your story, shaped into <span>lucky numbers.</span>
+            </h1>
+            <p className="intro-text">
+              Share a few details, choose your number pools, and receive a
+              personal horoscope-inspired reading.
+            </p>
+          </div>
 
-                setSelectedCountryCode(country?.code ?? "");
-              }}
-              disabled={countriesLoading || countries.length === 0}
-              autoComplete="country-name"
-            >
-              <option value="" disabled>
-                {countriesLoading ? "Loading countries..." : "Select a country"}
-              </option>
-
-              {countries.map((country) => (
-                <option key={country.code} value={country.name}>
-                  {country.name}
-                </option>
-              ))}
-            </select>
-
-            {countryError && (
-              <span className="field-hint" role="alert">
-                {countryError}
-              </span>
-            )}
-          </label>
-
-          <fieldset className="number-pool field-full">
-            <legend>Pool 1</legend>
-            <div className="pool-section-heading">
-              <strong>Required pool</strong>
-              <span>Always included</span>
-            </div>
-            <div className="pool-fields">
-              <label className="pool-label-field">
-                Label
-                <input
-                  type="text"
-                  value={pool1.name}
-                  onChange={(event) =>
-                    updatePool(1, "name", event.target.value)
-                  }
-                  maxLength={POOL_LIMITS.maxLabelLength}
-                  placeholder="Main numbers"
-                  required
-                />
-              </label>
-              <label>
-                Quantity
-                <input
-                  type="number"
-                  min="1"
-                  max="100"
-                  step="1"
-                  value={pool1.quantity}
-                  onChange={(event) =>
-                    updatePool(1, "quantity", event.target.value)
-                  }
-                  required
-                />
-              </label>
-              <label>
-                Minimum
-                <input
-                  type="number"
-                  min={POOL_LIMITS.minNumber}
-                  max={POOL_LIMITS.maxNumber}
-                  step="1"
-                  value={pool1.min}
-                  onChange={(event) =>
-                    updatePool(1, "min", event.target.value)
-                  }
-                  required
-                />
-              </label>
-              <label>
-                Maximum
-                <input
-                  type="number"
-                  min={POOL_LIMITS.minNumber}
-                  max={POOL_LIMITS.maxNumber}
-                  step="1"
-                  value={pool1.max}
-                  onChange={(event) =>
-                    updatePool(1, "max", event.target.value)
-                  }
-                  required
-                />
-              </label>
-            </div>
-            <span className="field-hint">
-              Choose unique numbers from 0–99. Quantity must fit the selected
-              range.
+          <div className="range-badge">
+            <span className="range-number">{selectedFormatCount}</span>
+            <span>
+              {isPool2Enabled ? "Two number pools selected" : "One number pool selected"}
             </span>
-          </fieldset>
+          </div>
+        </div>
 
-          <fieldset
-            className={`number-pool field-full${
-              isPool2Enabled ? "" : " pool-disabled"
-            }`}
-          >
-            <legend>Pool 2</legend>
-            <label className="pool-toggle">
-              <input
-                type="checkbox"
-                checked={isPool2Enabled}
-                onChange={(event) => {
-                  setIsPool2Enabled(event.target.checked);
-                  resetResult();
-                }}
-                aria-controls="pool-2-fields"
-              />
-              <span>Enable optional Pool 2</span>
-            </label>
-            <div className="pool-fields" id="pool-2-fields">
-              <label className="pool-label-field">
-                Label
-                <input
-                  type="text"
-                  value={pool2.name}
-                  onChange={(event) =>
-                    updatePool(2, "name", event.target.value)
-                  }
-                  maxLength={POOL_LIMITS.maxLabelLength}
-                  placeholder="Bonus numbers"
-                  disabled={!isPool2Enabled}
-                  required={isPool2Enabled}
-                />
-              </label>
-              <label>
-                Quantity
-                <input
-                  type="number"
-                  min="1"
-                  max="100"
-                  step="1"
-                  value={pool2.quantity}
-                  onChange={(event) =>
-                    updatePool(2, "quantity", event.target.value)
-                  }
-                  disabled={!isPool2Enabled}
-                  required={isPool2Enabled}
-                />
-              </label>
-              <label>
-                Minimum
-                <input
-                  type="number"
-                  min={POOL_LIMITS.minNumber}
-                  max={POOL_LIMITS.maxNumber}
-                  step="1"
-                  value={pool2.min}
-                  onChange={(event) =>
-                    updatePool(2, "min", event.target.value)
-                  }
-                  disabled={!isPool2Enabled}
-                  required={isPool2Enabled}
-                />
-              </label>
-              <label>
-                Maximum
-                <input
-                  type="number"
-                  min={POOL_LIMITS.minNumber}
-                  max={POOL_LIMITS.maxNumber}
-                  step="1"
-                  value={pool2.max}
-                  onChange={(event) =>
-                    updatePool(2, "max", event.target.value)
-                  }
-                  disabled={!isPool2Enabled}
-                  required={isPool2Enabled}
-                />
-              </label>
-            </div>
-            <span className="field-hint">
-              Leave Pool 2 disabled for a single-pool result.
-            </span>
-          </fieldset>
+        <div className="hero-visual" aria-hidden="true">
+          <div className="future-art-slot">
+            <span>+</span>
+            <small>Second visual</small>
+          </div>
+        </div>
+      </header>
 
-          <button
-            className="continue-button field-full"
-            type="submit"
-            disabled={
-              isLoading ||
-              isRevealing ||
-              countriesLoading ||
-              countries.length === 0
-            }
-          >
-            {isLoading
-              ? "Generating..."
-              : isRevealing
-                ? "Revealing numbers..."
-                : "Generate my numbers"}
-            <span aria-hidden="true">→</span>
-          </button>
+      <section className="reading-workspace" aria-labelledby="reading-heading">
+        <div className="workspace-heading">
+          <div>
+            <p className="eyebrow">YOUR PERSONAL READING</p>
+            <h2 id="reading-heading">Build your LotoAura draw</h2>
+          </div>
+          <p>
+            Complete the three sections, then generate your personalized
+            numbers below.
+          </p>
+        </div>
 
-
-
-          <div className="draw-stage field-full" aria-live="polite">
-
-
-
-            {isLoading ? (
-              <div className="draw-animation" role="status">
-                <div className="draw-orbit">
-                  {animatedNumbers.map((number, index) => (
-                    <span className="draw-ball" key={index}>
-                      {String(number).padStart(2, "0")}
-                    </span>
-                  ))}
+        <form className="reading-form" onSubmit={handleSubmit}>
+          <div className="setup-grid">
+            <section className="setup-card personal-card" aria-labelledby="personal-heading">
+              <div className="card-heading">
+                <span className="step-number">01</span>
+                <div>
+                  <p className="card-kicker">About you</p>
+                  <h3 id="personal-heading">Personal Details</h3>
                 </div>
-                <p className="draw-status">Mixing your numbers...</p>
               </div>
-            ) : result ? (
-              <>
-                <div className="draw-results">
-                  {visibleResultPools.map((pool, index) => (
-                    <section
-                      className="draw-result-pool"
-                      key={`${index}-${pool.name}`}
-                    >
-                      <h3>
-                        Pool {index + 1} · {pool.name}
-                      </h3>
-                      <div className="draw-pool-balls">
-                        {pool.numbers.map((number) => (
-                          <span className="draw-result-ball" key={number}>
-                            {String(number).padStart(2, "0")}
-                          </span>
-                        ))}
-                      </div>
-                    </section>
-                  ))}
 
-                  {visibleNumberCount === 0 && (
-                    <p className="draw-status">Your reading is ready...</p>
+              <div className="card-fields personal-fields">
+                <div className="name-fields">
+                  <label>
+                    First name
+                    <input
+                      name="firstName"
+                      type="text"
+                      placeholder="Your first name"
+                      autoComplete="given-name"
+                      maxLength={80}
+                      required
+                    />
+                  </label>
+
+                  <label>
+                    Last name
+                    <input
+                      name="lastName"
+                      type="text"
+                      placeholder="Your last name"
+                      autoComplete="family-name"
+                      maxLength={80}
+                      required
+                    />
+                  </label>
+                </div>
+
+                <label>
+                  Date of birth
+                  <input
+                    name="dateOfBirth"
+                    type="date"
+                    min={MIN_SUPPORTED_BIRTH_DATE}
+                    max={todayDate}
+                    value={dateOfBirth}
+                    onChange={(event) => setDateOfBirth(event.target.value)}
+                    aria-describedby="zodiac-summary"
+                    required
+                  />
+                </label>
+
+                <div
+                  className="zodiac-summary"
+                  id="zodiac-summary"
+                  aria-live="polite"
+                >
+                  {zodiacSigns ? (
+                    <>
+                      <div className="zodiac-sign">
+                        <span className="zodiac-symbol" aria-hidden="true">
+                          {zodiacSigns.western.symbol}
+                        </span>
+                        <span className="zodiac-details">
+                          <span className="zodiac-label">Western zodiac</span>
+                          <strong className="zodiac-name">
+                            {zodiacSigns.western.name}
+                          </strong>
+                        </span>
+                      </div>
+                      <div className="zodiac-sign">
+                        <span className="zodiac-symbol" aria-hidden="true">
+                          {zodiacSigns.chinese.symbol}
+                        </span>
+                        <span className="zodiac-details">
+                          <span className="zodiac-label">Chinese zodiac</span>
+                          <strong className="zodiac-name">
+                            {zodiacSigns.chinese.name}
+                          </strong>
+                        </span>
+                      </div>
+                    </>
+                  ) : (
+                    <p
+                      className={birthDateError ? "zodiac-error" : "zodiac-prompt"}
+                      role={birthDateError ? "alert" : undefined}
+                    >
+                      {birthDateError ||
+                        "Choose your birth date to reveal both zodiac signs."}
+                    </p>
                   )}
                 </div>
 
-                {!isRevealing && (
-                  <p className="draw-reading">{result.reading}</p>
-                )}
-              </>
-            ) : (
-              <div className="draw-idle">
-                <span className="draw-idle-ball">✦</span>
-                <p>Your LotoAura Numbers will appear here</p>
-              </div>
-            )}
-          </div>
-        </form>
+                <label>
+                  Country of birth
+                  <select
+                    name="birthCountry"
+                    required
+                    value={
+                      countries.find(
+                        (country) => country.code === selectedCountryCode,
+                      )?.name ?? ""
+                    }
+                    onChange={(event) => {
+                      const country = countries.find(
+                        (item) => item.name === event.target.value,
+                      );
 
-        {error && (
-          <p className="error-message" role="alert">
-            {error}
-          </p>
-        )}
+                      setSelectedCountryCode(country?.code ?? "");
+                    }}
+                    disabled={countriesLoading || countries.length === 0}
+                    autoComplete="country-name"
+                  >
+                    <option value="" disabled>
+                      {countriesLoading ? "Loading countries..." : "Select a country"}
+                    </option>
+
+                    {countries.map((country) => (
+                      <option key={country.code} value={country.name}>
+                        {country.name}
+                      </option>
+                    ))}
+                  </select>
+
+                  {countryError && (
+                    <span className="field-hint" role="alert">
+                      {countryError}
+                    </span>
+                  )}
+                </label>
+              </div>
+            </section>
+
+            <fieldset className="setup-card number-pool">
+              <legend className="sr-only">Pool 1</legend>
+              <div className="card-heading">
+                <span className="step-number">02</span>
+                <div>
+                  <p className="card-kicker">Required pool</p>
+                  <h3>Pool 1</h3>
+                </div>
+                <span className="card-status required-status">Required</span>
+              </div>
+
+              <div className="card-fields pool-fields">
+                <label className="pool-label-field">
+                  Pool label
+                  <input
+                    type="text"
+                    value={pool1.name}
+                    onChange={(event) =>
+                      updatePool(1, "name", event.target.value)
+                    }
+                    maxLength={POOL_LIMITS.maxLabelLength}
+                    placeholder="Main numbers"
+                    required
+                  />
+                </label>
+                <div className="number-fields">
+                  <label>
+                    Quantity
+                    <input
+                      type="number"
+                      min="1"
+                      max="100"
+                      step="1"
+                      value={pool1.quantity}
+                      onChange={(event) =>
+                        updatePool(1, "quantity", event.target.value)
+                      }
+                      required
+                    />
+                  </label>
+                  <label>
+                    Minimum
+                    <input
+                      type="number"
+                      min={POOL_LIMITS.minNumber}
+                      max={POOL_LIMITS.maxNumber}
+                      step="1"
+                      value={pool1.min}
+                      onChange={(event) =>
+                        updatePool(1, "min", event.target.value)
+                      }
+                      required
+                    />
+                  </label>
+                  <label>
+                    Maximum
+                    <input
+                      type="number"
+                      min={POOL_LIMITS.minNumber}
+                      max={POOL_LIMITS.maxNumber}
+                      step="1"
+                      value={pool1.max}
+                      onChange={(event) =>
+                        updatePool(1, "max", event.target.value)
+                      }
+                      required
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <p className="field-hint pool-hint">
+                Choose unique numbers from 0–99. Quantity must fit the selected
+                range.
+              </p>
+            </fieldset>
+
+            <fieldset
+              className={`setup-card number-pool${
+                isPool2Enabled ? "" : " pool-disabled"
+              }`}
+            >
+              <legend className="sr-only">Pool 2</legend>
+              <div className="card-heading">
+                <span className="step-number">03</span>
+                <div>
+                  <p className="card-kicker">Bonus pool</p>
+                  <h3>Pool 2</h3>
+                </div>
+                <span className="card-status">Optional</span>
+              </div>
+
+              <label className="pool-toggle">
+                <input
+                  type="checkbox"
+                  checked={isPool2Enabled}
+                  onChange={(event) => {
+                    setIsPool2Enabled(event.target.checked);
+                    resetResult();
+                  }}
+                  aria-controls="pool-2-fields"
+                />
+                <span className="toggle-track" aria-hidden="true">
+                  <span />
+                </span>
+                <span className="toggle-copy">
+                  <strong>{isPool2Enabled ? "Pool 2 enabled" : "Add a second pool"}</strong>
+                  <small>
+                    {isPool2Enabled
+                      ? "This pool will be included in your draw."
+                      : "Turn on for bonus or special numbers."}
+                  </small>
+                </span>
+              </label>
+
+              <div id="pool-2-fields">
+                {isPool2Enabled ? (
+                  <div className="card-fields pool-fields">
+                    <label className="pool-label-field">
+                      Pool label
+                      <input
+                        type="text"
+                        value={pool2.name}
+                        onChange={(event) =>
+                          updatePool(2, "name", event.target.value)
+                        }
+                        maxLength={POOL_LIMITS.maxLabelLength}
+                        placeholder="Bonus numbers"
+                        required
+                      />
+                    </label>
+                    <div className="number-fields">
+                      <label>
+                        Quantity
+                        <input
+                          type="number"
+                          min="1"
+                          max="100"
+                          step="1"
+                          value={pool2.quantity}
+                          onChange={(event) =>
+                            updatePool(2, "quantity", event.target.value)
+                          }
+                          required
+                        />
+                      </label>
+                      <label>
+                        Minimum
+                        <input
+                          type="number"
+                          min={POOL_LIMITS.minNumber}
+                          max={POOL_LIMITS.maxNumber}
+                          step="1"
+                          value={pool2.min}
+                          onChange={(event) =>
+                            updatePool(2, "min", event.target.value)
+                          }
+                          required
+                        />
+                      </label>
+                      <label>
+                        Maximum
+                        <input
+                          type="number"
+                          min={POOL_LIMITS.minNumber}
+                          max={POOL_LIMITS.maxNumber}
+                          step="1"
+                          value={pool2.max}
+                          onChange={(event) =>
+                            updatePool(2, "max", event.target.value)
+                          }
+                          required
+                        />
+                      </label>
+                    </div>
+                    <p className="field-hint pool-hint">
+                      Choose a second unique range from 0–99.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="pool-disabled-state">
+                    <span aria-hidden="true">✦</span>
+                    <div>
+                      <strong>Single-pool mode</strong>
+                      <p>Your result will use Pool 1 only.</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </fieldset>
+          </div>
+
+          <div className="form-actions">
+            {error && (
+              <p className="error-message" role="alert">
+                {error}
+              </p>
+            )}
+
+            <button
+              className="continue-button"
+              type="submit"
+              disabled={
+                isLoading ||
+                isRevealing ||
+                countriesLoading ||
+                countries.length === 0
+              }
+            >
+              {isLoading
+                ? "Generating..."
+                : isRevealing
+                  ? "Revealing numbers..."
+                  : "Generate my numbers"}
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+
+          <section className="results-card" aria-labelledby="results-heading">
+            <div className="results-heading">
+              <div>
+                <p className="eyebrow">YOUR GENERATED READING</p>
+                <h2 id="results-heading">LotoAura results</h2>
+              </div>
+              <span className="results-status">
+                {isLoading
+                  ? "Generating"
+                  : result
+                    ? isRevealing
+                      ? "Revealing"
+                      : "Complete"
+                    : "Ready when you are"}
+              </span>
+            </div>
+
+            <div className="draw-stage" aria-live="polite">
+              {isLoading ? (
+                <div className="draw-animation" role="status">
+                  <div className="draw-orbit">
+                    {animatedNumbers.map((number, index) => (
+                      <span className="draw-ball" key={index}>
+                        {String(number).padStart(2, "0")}
+                      </span>
+                    ))}
+                  </div>
+                  <p className="draw-status">Mixing your numbers...</p>
+                </div>
+              ) : result ? (
+                <>
+                  <div className="draw-results">
+                    {visibleResultPools.map((pool, index) => (
+                      <section
+                        className="draw-result-pool"
+                        key={`${index}-${pool.name}`}
+                      >
+                        <h3>
+                          Pool {index + 1} · {pool.name}
+                        </h3>
+                        <div className="draw-pool-balls">
+                          {pool.numbers.map((number) => (
+                            <span className="draw-result-ball" key={number}>
+                              {String(number).padStart(2, "0")}
+                            </span>
+                          ))}
+                        </div>
+                      </section>
+                    ))}
+
+                    {visibleNumberCount === 0 && (
+                      <p className="draw-status">Your reading is ready...</p>
+                    )}
+                  </div>
+
+                  {!isRevealing && (
+                    <p className="draw-reading">{result.reading}</p>
+                  )}
+                </>
+              ) : (
+                <div className="draw-idle">
+                  <span className="draw-idle-ball">✦</span>
+                  <div>
+                    <strong>Your numbers will appear here</strong>
+                    <p>Complete the sections above to begin your reading.</p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+        </form>
 
         <p className="disclaimer">
           For creative entertainment only. AI and astrology cannot predict
           lottery results or improve your odds.
         </p>
-
       </section>
     </main>
   );
