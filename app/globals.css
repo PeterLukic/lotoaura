@@ -94,15 +94,46 @@ input {
 
 .site-header {
   position: relative;
-  display: grid;
+  display: block;
   min-width: 0;
   min-height: 118px;
-  grid-template-columns: minmax(0, 1fr) clamp(190px, 20vw, 270px);
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 20px;
-  background: linear-gradient(135deg, rgb(15 27 51 / 97%), rgb(7 13 29 / 98%));
+  background:
+    radial-gradient(circle at 91% 42%, rgb(91 218 222 / 12%), transparent 14rem),
+    radial-gradient(circle at 76% 10%, rgb(106 94 222 / 10%), transparent 18rem),
+    linear-gradient(135deg, rgb(15 27 51 / 97%), rgb(7 13 29 / 98%));
   box-shadow: 0 28px 90px rgb(0 0 0 / 28%), inset 0 1px rgb(255 255 255 / 5%);
+}
+
+.site-header::before {
+  position: absolute;
+  top: 50%;
+  right: clamp(18px, 3vw, 44px);
+  transform: translateY(-53%);
+  background: linear-gradient(100deg, #85eadf, #77d7ed 55%, #9da2ff);
+  background-clip: text;
+  color: transparent;
+  content: "AURA";
+  font-size: clamp(48px, 6vw, 82px);
+  font-weight: 780;
+  letter-spacing: -0.07em;
+  line-height: 1;
+  opacity: 0.1;
+  pointer-events: none;
+  -webkit-background-clip: text;
+}
+
+.site-header::after {
+  position: absolute;
+  top: 15%;
+  right: clamp(132px, 16vw, 250px);
+  width: 1px;
+  height: 70%;
+  background: linear-gradient(transparent, rgb(156 245 231 / 22%), transparent);
+  content: "";
+  pointer-events: none;
 }
 
 .header-copy {
@@ -110,45 +141,47 @@ input {
   z-index: 2;
   display: grid;
   min-width: 0;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: minmax(220px, 0.62fr) minmax(360px, 1.38fr) clamp(130px, 17vw, 240px);
   align-items: center;
-  gap: clamp(24px, 3vw, 44px);
+  gap: clamp(24px, 3vw, 46px);
   padding: 17px 24px;
 }
 
 .brand {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  gap: 11px;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: center;
+  justify-self: start;
+  gap: 5px;
   margin: 0;
   color: #f8fbff;
   line-height: 1;
 }
 
-.brand-icon {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  flex: 0 0 42px;
-  place-items: center;
-  border: 1px solid rgb(156 245 231 / 42%);
-  border-radius: 13px;
-  background: linear-gradient(145deg, rgb(156 245 231 / 16%), rgb(139 217 241 / 7%));
-  box-shadow: inset 0 1px rgb(255 255 255 / 8%), 0 0 35px rgb(106 230 220 / 10%);
-  color: var(--accent);
-  font-size: 20px;
-}
-
 .brand-wordmark {
-  font-size: clamp(28px, 2.7vw, 36px);
-  font-weight: 720;
+  font-size: clamp(36px, 3.8vw, 50px);
+  font-weight: 740;
   letter-spacing: -0.065em;
 }
 
 .brand-light {
-  color: var(--accent);
-  font-weight: 510;
+  background: linear-gradient(100deg, #9cf5e7 8%, #77dff0 58%, #a5b3ff 115%);
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 12px rgb(105 226 222 / 22%));
+  font-weight: 570;
+  -webkit-background-clip: text;
+}
+
+.brand-note {
+  color: #8e9db5;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.3;
+  text-transform: uppercase;
 }
 
 .eyebrow,
@@ -169,10 +202,6 @@ input {
   font-weight: 610;
   letter-spacing: -0.045em;
   line-height: 1.08;
-}
-
-.intro-copy h1 span {
-  color: var(--accent);
 }
 
 .intro-text {
@@ -207,25 +236,6 @@ input {
   background: rgb(156 245 231 / 13%);
   color: var(--accent);
   font-weight: 760;
-}
-
-.hero-visual {
-  position: relative;
-  min-width: 0;
-  min-height: 118px;
-  overflow: hidden;
-  background:
-    linear-gradient(90deg, #0d172e 0%, rgb(9 17 35 / 18%) 30%, rgb(5 10 25 / 28%) 100%),
-    linear-gradient(180deg, transparent 56%, rgb(7 13 29 / 60%) 100%),
-    url("/loto-drum.png") left center / cover no-repeat;
-}
-
-.hero-visual::before {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 38% 54%, transparent 0 22%, rgb(6 12 27 / 12%) 55%, rgb(6 12 27 / 42%));
-  content: "";
-  pointer-events: none;
 }
 
 .reading-workspace {
@@ -921,11 +931,8 @@ input {
 }
 
 @media (max-width: 1120px) {
-  .site-header {
-    grid-template-columns: minmax(0, 1fr) 200px;
-  }
-
   .header-copy {
+    grid-template-columns: minmax(200px, 0.62fr) minmax(320px, 1.38fr) 120px;
     gap: 20px;
   }
 
@@ -939,39 +946,42 @@ input {
     width: min(720px, calc(100% - 28px));
   }
 
-  .site-header {
-    grid-template-columns: minmax(0, 1fr) 150px;
-  }
-
   .header-copy {
     grid-template-columns: minmax(0, 1fr);
     gap: 9px;
-    padding: 15px 18px;
+    padding: 15px 150px 15px 18px;
   }
 
   .brand {
-    gap: 9px;
-  }
-
-  .brand-icon {
-    width: 38px;
-    height: 38px;
-    flex-basis: 38px;
+    gap: 4px;
   }
 
   .brand-wordmark {
     font-size: 28px;
   }
 
-  .hero-visual {
-    min-height: 132px;
-    background-position: left center;
+  .site-header::before {
+    right: 18px;
+    font-size: 58px;
+  }
+
+  .site-header::after {
+    right: 126px;
   }
 }
 
 @media (max-width: 700px) {
-  .site-header {
-    grid-template-columns: minmax(0, 1fr) 112px;
+  .header-copy {
+    padding-right: 110px;
+  }
+
+  .site-header::before {
+    right: 12px;
+    font-size: 44px;
+  }
+
+  .site-header::after {
+    right: 92px;
   }
 
   .setup-grid {
@@ -985,29 +995,19 @@ input {
     padding-top: 8px;
   }
 
-  .site-header {
-    grid-template-columns: minmax(0, 1fr) 92px;
-    border-radius: 16px;
-  }
+  .site-header { border-radius: 16px; }
 
   .header-copy {
     gap: 8px;
-    padding: 13px 14px;
+    padding: 13px 70px 13px 14px;
   }
 
   .brand {
     gap: 8px;
   }
 
-  .brand-icon {
-    width: 34px;
-    height: 34px;
-    flex-basis: 34px;
-    border-radius: 10px;
-  }
-
   .brand-wordmark {
-    font-size: 25px;
+    font-size: 28px;
   }
 
   .intro-copy h1 {
@@ -1024,8 +1024,14 @@ input {
     line-height: 1.4;
   }
 
-  .hero-visual {
-    min-height: 100%;
+  .site-header::before {
+    right: 7px;
+    font-size: 31px;
+    opacity: 0.09;
+  }
+
+  .site-header::after {
+    display: none;
   }
 
   .reading-workspace {

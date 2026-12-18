@@ -320,25 +320,20 @@ export default function Home() {
       <header className="site-header">
         <div className="header-copy">
           <div className="brand" aria-label="LotoAura">
-            <span className="brand-icon" aria-hidden="true">
-              ✦
-            </span>
             <span className="brand-wordmark">
               Loto<span className="brand-light">Aura</span>
             </span>
+            <span className="brand-note">Personal number reading</span>
           </div>
 
           <div className="intro-copy">
-            <p className="eyebrow">YOUR PERSONAL NUMBER READING</p>
-            <h1>Find your LotoAura numbers.</h1>
+            <p className="eyebrow">AI-INSPIRED LUCKY NUMBERS</p>
+            <h1>Lucky numbers, made personal.</h1>
             <p className="intro-text">
-              Add your details, set the pools, and generate a personalized
-              horoscope-inspired draw.
+              Set your pools and generate a horoscope-inspired reading.
             </p>
           </div>
         </div>
-
-        <div className="hero-visual" aria-hidden="true" />
       </header>
 
       <section className="reading-workspace" aria-labelledby="reading-heading">
