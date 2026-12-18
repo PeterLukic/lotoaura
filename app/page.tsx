@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import {
   isLotteryGenerationResult,
@@ -102,6 +102,7 @@ export default function Home() {
   const [animatedNumbers, setAnimatedNumbers] = useState([
     7, 12, 28, 49, 63, 84,
   ]);
+  const resultsRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -171,6 +172,21 @@ export default function Home() {
     );
 
     return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, [result]);
+
+  useEffect(() => {
+    if (!result) return;
+
+    const behavior: ScrollBehavior = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches
+      ? "auto"
+      : "smooth";
+    const animationFrame = window.requestAnimationFrame(() => {
+      resultsRef.current?.scrollIntoView({ behavior, block: "start" });
+    });
+
+    return () => window.cancelAnimationFrame(animationFrame);
   }, [result]);
 
   const selectedFormatCount = isPool2Enabled
@@ -313,42 +329,33 @@ export default function Home() {
           </div>
 
           <div className="intro-copy">
-            <p className="eyebrow">AI-INSPIRED LUCKY NUMBERS</p>
-            <h1>
-              Your story, shaped into <span>lucky numbers.</span>
-            </h1>
+            <p className="eyebrow">YOUR PERSONAL NUMBER READING</p>
+            <h1>Find your LotoAura numbers.</h1>
             <p className="intro-text">
-              Share a few details, choose your number pools, and receive a
-              personal horoscope-inspired reading.
+              Add your details, set the pools, and generate a personalized
+              horoscope-inspired draw.
             </p>
           </div>
-
-          <div className="range-badge">
-            <span className="range-number">{selectedFormatCount}</span>
-            <span>
-              {isPool2Enabled ? "Two number pools selected" : "One number pool selected"}
-            </span>
-          </div>
         </div>
 
-        <div className="hero-visual" aria-hidden="true">
-          <div className="future-art-slot">
-            <span>+</span>
-            <small>Second visual</small>
-          </div>
-        </div>
+        <div className="hero-visual" aria-hidden="true" />
       </header>
 
       <section className="reading-workspace" aria-labelledby="reading-heading">
         <div className="workspace-heading">
           <div>
-            <p className="eyebrow">YOUR PERSONAL READING</p>
-            <h2 id="reading-heading">Build your LotoAura draw</h2>
+            <p className="eyebrow">THREE QUICK SECTIONS</p>
+            <h2 id="reading-heading">Set up your number draw</h2>
+            <p className="workspace-subtitle">
+              Complete your details and pools, then generate your numbers.
+            </p>
           </div>
-          <p>
-            Complete the three sections, then generate your personalized
-            numbers below.
-          </p>
+          <div className="range-badge">
+            <span className="range-number">{selectedFormatCount}</span>
+            <span>
+              {isPool2Enabled ? "Two pools selected" : "One pool selected"}
+            </span>
+          </div>
         </div>
 
         <form className="reading-form" onSubmit={handleSubmit}>
@@ -702,76 +709,72 @@ export default function Home() {
             </button>
           </div>
 
-          <section className="results-card" aria-labelledby="results-heading">
-            <div className="results-heading">
-              <div>
-                <p className="eyebrow">YOUR GENERATED READING</p>
-                <h2 id="results-heading">LotoAura results</h2>
-              </div>
-              <span className="results-status">
-                {isLoading
-                  ? "Generating"
-                  : result
-                    ? isRevealing
+          {(isLoading || result) && (
+            <section
+              className="results-card"
+              aria-labelledby="results-heading"
+              ref={resultsRef}
+            >
+              <div className="results-heading">
+                <div>
+                  <p className="eyebrow">YOUR GENERATED READING</p>
+                  <h2 id="results-heading">LotoAura results</h2>
+                </div>
+                <span className="results-status">
+                  {isLoading
+                    ? "Generating"
+                    : isRevealing
                       ? "Revealing"
-                      : "Complete"
-                    : "Ready when you are"}
-              </span>
-            </div>
+                      : "Complete"}
+                </span>
+              </div>
 
-            <div className="draw-stage" aria-live="polite">
-              {isLoading ? (
-                <div className="draw-animation" role="status">
-                  <div className="draw-orbit">
-                    {animatedNumbers.map((number, index) => (
-                      <span className="draw-ball" key={index}>
-                        {String(number).padStart(2, "0")}
-                      </span>
-                    ))}
+              <div className="draw-stage" aria-live="polite">
+                {isLoading ? (
+                  <div className="draw-animation" role="status">
+                    <div className="draw-orbit">
+                      {animatedNumbers.map((number, index) => (
+                        <span className="draw-ball" key={index}>
+                          {String(number).padStart(2, "0")}
+                        </span>
+                      ))}
+                    </div>
+                    <p className="draw-status">Mixing your numbers...</p>
                   </div>
-                  <p className="draw-status">Mixing your numbers...</p>
-                </div>
-              ) : result ? (
-                <>
-                  <div className="draw-results">
-                    {visibleResultPools.map((pool, index) => (
-                      <section
-                        className="draw-result-pool"
-                        key={`${index}-${pool.name}`}
-                      >
-                        <h3>
-                          Pool {index + 1} · {pool.name}
-                        </h3>
-                        <div className="draw-pool-balls">
-                          {pool.numbers.map((number) => (
-                            <span className="draw-result-ball" key={number}>
-                              {String(number).padStart(2, "0")}
-                            </span>
-                          ))}
-                        </div>
-                      </section>
-                    ))}
+                ) : result ? (
+                  <>
+                    <div className="draw-results">
+                      {visibleResultPools.map((pool, index) => (
+                        <section
+                          className="draw-result-pool"
+                          key={`${index}-${pool.name}`}
+                        >
+                          <h3>
+                            Pool {index + 1} · {pool.name}
+                          </h3>
+                          <div className="draw-pool-balls">
+                            {pool.numbers.map((number) => (
+                              <span className="draw-result-ball" key={number}>
+                                {String(number).padStart(2, "0")}
+                              </span>
+                            ))}
+                          </div>
+                        </section>
+                      ))}
 
-                    {visibleNumberCount === 0 && (
-                      <p className="draw-status">Your reading is ready...</p>
+                      {visibleNumberCount === 0 && (
+                        <p className="draw-status">Your reading is ready...</p>
+                      )}
+                    </div>
+
+                    {!isRevealing && (
+                      <p className="draw-reading">{result.reading}</p>
                     )}
-                  </div>
-
-                  {!isRevealing && (
-                    <p className="draw-reading">{result.reading}</p>
-                  )}
-                </>
-              ) : (
-                <div className="draw-idle">
-                  <span className="draw-idle-ball">✦</span>
-                  <div>
-                    <strong>Your numbers will appear here</strong>
-                    <p>Complete the sections above to begin your reading.</p>
-                  </div>
-                </div>
-              )}
-            </div>
-          </section>
+                  </>
+                ) : null}
+              </div>
+            </section>
+          )}
         </form>
 
         <p className="disclaimer">

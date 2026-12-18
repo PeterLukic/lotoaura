@@ -86,21 +86,21 @@ input {
 }
 
 .page-shell {
-  width: min(1480px, calc(100% - 40px));
+  width: min(1480px, calc(100% - 32px));
   min-width: 0;
   margin: 0 auto;
-  padding: clamp(20px, 3vw, 42px) 0 34px;
+  padding: 14px 0 24px;
 }
 
 .site-header {
   position: relative;
   display: grid;
   min-width: 0;
-  min-height: 340px;
-  grid-template-columns: minmax(0, 0.9fr) minmax(480px, 1.1fr);
+  min-height: 118px;
+  grid-template-columns: minmax(0, 1fr) clamp(190px, 20vw, 270px);
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 28px;
+  border-radius: 20px;
   background: linear-gradient(135deg, rgb(15 27 51 / 97%), rgb(7 13 29 / 98%));
   box-shadow: 0 28px 90px rgb(0 0 0 / 28%), inset 0 1px rgb(255 255 255 / 5%);
 }
@@ -108,39 +108,40 @@ input {
 .header-copy {
   position: relative;
   z-index: 2;
-  display: flex;
+  display: grid;
   min-width: 0;
-  flex-direction: column;
-  justify-content: center;
-  padding: clamp(28px, 4vw, 58px);
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 3vw, 44px);
+  padding: 17px 24px;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
   align-self: flex-start;
-  gap: 14px;
-  margin-bottom: clamp(28px, 4vw, 48px);
+  gap: 11px;
+  margin: 0;
   color: #f8fbff;
   line-height: 1;
 }
 
 .brand-icon {
   display: grid;
-  width: 50px;
-  height: 50px;
-  flex: 0 0 50px;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
   place-items: center;
   border: 1px solid rgb(156 245 231 / 42%);
-  border-radius: 15px;
+  border-radius: 13px;
   background: linear-gradient(145deg, rgb(156 245 231 / 16%), rgb(139 217 241 / 7%));
   box-shadow: inset 0 1px rgb(255 255 255 / 8%), 0 0 35px rgb(106 230 220 / 10%);
   color: var(--accent);
-  font-size: 23px;
+  font-size: 20px;
 }
 
 .brand-wordmark {
-  font-size: clamp(31px, 3.4vw, 46px);
+  font-size: clamp(28px, 2.7vw, 36px);
   font-weight: 720;
   letter-spacing: -0.065em;
 }
@@ -162,12 +163,12 @@ input {
 }
 
 .intro-copy h1 {
-  max-width: 680px;
-  margin: 12px 0 14px;
-  font-size: clamp(35px, 4.1vw, 58px);
-  font-weight: 590;
-  letter-spacing: -0.06em;
-  line-height: 1.02;
+  max-width: 620px;
+  margin: 4px 0 3px;
+  font-size: clamp(23px, 2.1vw, 31px);
+  font-weight: 610;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
 }
 
 .intro-copy h1 span {
@@ -175,21 +176,21 @@ input {
 }
 
 .intro-text {
-  max-width: 600px;
+  max-width: 640px;
   margin: 0;
   color: var(--muted-strong);
-  font-size: 15px;
-  line-height: 1.7;
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .range-badge {
   display: inline-flex;
   align-items: center;
-  align-self: flex-start;
+  flex: 0 0 auto;
   gap: 12px;
   max-width: 100%;
-  margin-top: 24px;
-  padding: 7px 15px 7px 7px;
+  margin: 0;
+  padding: 5px 12px 5px 5px;
   border: 1px solid rgb(201 216 255 / 14%);
   border-radius: 999px;
   background: rgb(4 9 23 / 58%);
@@ -199,8 +200,8 @@ input {
 
 .range-number {
   display: grid;
-  min-width: 52px;
-  height: 36px;
+  min-width: 45px;
+  height: 32px;
   place-items: center;
   border-radius: 999px;
   background: rgb(156 245 231 / 13%);
@@ -211,11 +212,11 @@ input {
 .hero-visual {
   position: relative;
   min-width: 0;
-  min-height: 340px;
+  min-height: 118px;
   overflow: hidden;
   background:
-    linear-gradient(90deg, #0d172e 0%, rgb(9 17 35 / 24%) 27%, rgb(5 10 25 / 10%) 66%, rgb(5 10 25 / 50%) 100%),
-    linear-gradient(180deg, transparent 62%, rgb(7 13 29 / 76%) 100%),
+    linear-gradient(90deg, #0d172e 0%, rgb(9 17 35 / 18%) 30%, rgb(5 10 25 / 28%) 100%),
+    linear-gradient(180deg, transparent 56%, rgb(7 13 29 / 60%) 100%),
     url("/loto-drum.png") left center / cover no-repeat;
 }
 
@@ -227,68 +228,35 @@ input {
   pointer-events: none;
 }
 
-.future-art-slot {
-  position: absolute;
-  top: 50%;
-  right: clamp(24px, 5vw, 76px);
-  display: grid;
-  width: clamp(118px, 12vw, 168px);
-  aspect-ratio: 1;
-  place-content: center;
-  gap: 6px;
-  transform: translateY(-50%);
-  border: 1px dashed rgb(156 245 231 / 30%);
-  border-radius: 50%;
-  background: rgb(4 10 26 / 32%);
-  box-shadow: inset 0 0 36px rgb(83 217 214 / 6%);
-  color: rgb(203 247 241 / 65%);
-  text-align: center;
-}
-
-.future-art-slot span {
-  font-size: 27px;
-  font-weight: 300;
-  line-height: 1;
-}
-
-.future-art-slot small {
-  font-size: 9px;
-  font-weight: 720;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-}
-
 .reading-workspace {
   min-width: 0;
-  margin-top: clamp(36px, 5vw, 64px);
+  margin-top: 16px;
 }
 
 .workspace-heading {
   display: flex;
-  align-items: end;
+  align-items: center;
   justify-content: space-between;
-  gap: 28px;
-  margin-bottom: 22px;
+  gap: 24px;
+  margin-bottom: 10px;
   padding: 0 3px;
 }
 
 .workspace-heading h2,
 .results-heading h2 {
-  margin: 7px 0 0;
+  margin: 3px 0 0;
   color: var(--foreground);
-  font-size: clamp(26px, 2.5vw, 36px);
+  font-size: clamp(23px, 2.2vw, 30px);
   font-weight: 610;
   letter-spacing: -0.045em;
   line-height: 1.1;
 }
 
-.workspace-heading > p {
-  max-width: 500px;
-  margin: 0 0 2px;
+.workspace-subtitle {
+  margin: 3px 0 0;
   color: var(--muted);
-  font-size: 14px;
-  line-height: 1.65;
-  text-align: right;
+  font-size: 12px;
+  line-height: 1.45;
 }
 
 .reading-form {
@@ -300,15 +268,15 @@ input {
   min-width: 0;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: start;
-  gap: clamp(14px, 1.7vw, 24px);
+  gap: clamp(12px, 1.4vw, 18px);
 }
 
 .setup-card {
   min-width: 0;
   margin: 0;
-  padding: clamp(20px, 2.2vw, 30px);
+  padding: 14px 16px 16px;
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: 16px;
   background: linear-gradient(145deg, rgb(17 28 53 / 95%), rgb(9 16 34 / 96%));
   box-shadow: 0 18px 55px rgb(0 0 0 / 22%), inset 0 1px rgb(255 255 255 / 4%);
 }
@@ -317,23 +285,23 @@ input {
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 13px;
-  margin-bottom: 24px;
-  padding-bottom: 18px;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
   border-bottom: 1px solid rgb(195 211 238 / 12%);
 }
 
 .step-number {
   display: grid;
-  width: 42px;
-  height: 42px;
-  flex: 0 0 42px;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
   place-items: center;
   border: 1px solid rgb(156 245 231 / 30%);
-  border-radius: 13px;
+  border-radius: 10px;
   background: rgb(156 245 231 / 8%);
   color: var(--accent);
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 760;
   letter-spacing: 0.08em;
 }
@@ -344,14 +312,14 @@ input {
 
 .card-kicker {
   color: #93a2bd;
-  font-size: 9px;
+  font-size: 8px;
   letter-spacing: 0.14em;
 }
 
 .card-heading h3 {
   margin: 3px 0 0;
   color: #f5f8ff;
-  font-size: 21px;
+  font-size: 18px;
   font-weight: 630;
   letter-spacing: -0.035em;
   line-height: 1.15;
@@ -359,12 +327,12 @@ input {
 
 .card-status {
   margin-left: auto;
-  padding: 5px 8px;
+  padding: 4px 7px;
   border: 1px solid rgb(181 197 224 / 14%);
   border-radius: 999px;
   background: rgb(179 195 221 / 6%);
   color: #9daac0;
-  font-size: 9px;
+  font-size: 8px;
   font-weight: 760;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -380,16 +348,16 @@ input {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 17px;
+  gap: 8px;
 }
 
 .reading-form label {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   color: #e8edf7;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 640;
   line-height: 1.35;
 }
@@ -399,14 +367,14 @@ input {
 .reading-form textarea {
   width: 100%;
   min-width: 0;
-  min-height: 48px;
-  padding: 12px 13px;
+  min-height: 40px;
+  padding: 9px 11px;
   border: 1px solid rgb(193 211 239 / 20%);
   border-radius: 10px;
   outline: none;
   background-color: rgb(3 8 21 / 64%);
   color: #f7f9ff;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 430;
   transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
 }
@@ -458,7 +426,7 @@ input {
 .number-fields {
   display: grid;
   min-width: 0;
-  gap: 12px;
+  gap: 8px;
 }
 
 .name-fields {
@@ -472,16 +440,16 @@ input {
 .zodiac-summary {
   display: grid;
   min-width: 0;
-  min-height: 78px;
+  min-height: 54px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
-  gap: 8px;
-  padding: 10px;
+  gap: 6px;
+  padding: 7px 8px;
   border: 1px solid rgb(156 245 231 / 20%);
   border-radius: 11px;
   background: rgb(4 10 24 / 50%);
   color: #f4f7ff;
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .zodiac-summary p {
@@ -499,15 +467,15 @@ input {
 
 .zodiac-symbol {
   display: grid;
-  width: 35px;
-  height: 35px;
-  flex: 0 0 35px;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
   place-items: center;
   border: 1px solid rgb(156 245 231 / 31%);
   border-radius: 50%;
   background: rgb(156 245 231 / 9%);
   color: var(--accent);
-  font-size: 20px;
+  font-size: 17px;
   line-height: 1;
 }
 
@@ -533,7 +501,7 @@ input {
 .zodiac-name {
   overflow: hidden;
   color: #f4f7ff;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 680;
   line-height: 1.25;
   text-overflow: ellipsis;
@@ -557,7 +525,7 @@ input {
 }
 
 .pool-hint {
-  margin: 18px 0 0;
+  margin: 10px 0 0;
 }
 
 .pool-fields .pool-hint {
@@ -569,9 +537,9 @@ input {
   display: grid !important;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 11px !important;
-  margin-bottom: 20px;
-  padding: 12px;
+  gap: 9px !important;
+  margin-bottom: 12px;
+  padding: 9px;
   border: 1px solid rgb(189 208 237 / 14%);
   border-radius: 12px;
   background: rgb(4 10 24 / 45%);
@@ -650,10 +618,10 @@ input {
 
 .pool-disabled-state {
   display: flex;
-  min-height: 108px;
+  min-height: 74px;
   align-items: center;
-  gap: 13px;
-  padding: 17px;
+  gap: 10px;
+  padding: 11px;
   border: 1px dashed rgb(179 199 228 / 16%);
   border-radius: 13px;
   background: rgb(3 8 21 / 28%);
@@ -661,9 +629,9 @@ input {
 
 .pool-disabled-state > span {
   display: grid;
-  width: 38px;
-  height: 38px;
-  flex: 0 0 38px;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
   place-items: center;
   border-radius: 50%;
   background: rgb(156 245 231 / 7%);
@@ -687,8 +655,8 @@ input {
   min-width: 0;
   flex-direction: column;
   align-items: center;
-  gap: 13px;
-  margin: 26px 0;
+  gap: 10px;
+  margin: 12px 0 14px;
 }
 
 .error-message {
@@ -706,7 +674,7 @@ input {
 .continue-button {
   display: flex;
   width: min(100%, 430px);
-  min-height: 54px;
+  min-height: 50px;
   align-items: center;
   justify-content: space-between;
   padding: 0 19px;
@@ -743,8 +711,11 @@ input {
 }
 
 .results-card {
+  width: min(100%, 1120px);
   min-width: 0;
+  margin: 0 auto;
   overflow: hidden;
+  scroll-margin-top: 16px;
   border: 1px solid rgb(156 245 231 / 20%);
   border-radius: 22px;
   background:
@@ -758,7 +729,7 @@ input {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  padding: 24px clamp(22px, 3vw, 38px) 20px;
+  padding: 18px clamp(20px, 3vw, 32px) 16px;
   border-bottom: 1px solid rgb(190 211 240 / 12%);
 }
 
@@ -784,7 +755,7 @@ input {
   display: flex;
   width: 100%;
   min-width: 0;
-  min-height: 300px;
+  min-height: 270px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -951,12 +922,11 @@ input {
 
 @media (max-width: 1120px) {
   .site-header {
-    grid-template-columns: minmax(0, 1fr) minmax(390px, 0.85fr);
+    grid-template-columns: minmax(0, 1fr) 200px;
   }
 
-  .future-art-slot {
-    right: 22px;
-    width: 112px;
+  .header-copy {
+    gap: 20px;
   }
 
   .setup-grid {
@@ -970,42 +940,40 @@ input {
   }
 
   .site-header {
-    min-height: auto;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 150px;
   }
 
   .header-copy {
-    padding: 30px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+    padding: 15px 18px;
   }
 
   .brand {
-    margin-bottom: 34px;
+    gap: 9px;
+  }
+
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+  }
+
+  .brand-wordmark {
+    font-size: 28px;
   }
 
   .hero-visual {
-    min-height: 245px;
-    background-position: left 44%;
+    min-height: 132px;
+    background-position: left center;
   }
-
-  .future-art-slot {
-    right: 9%;
-    width: 120px;
-  }
-
-  .workspace-heading {
-    align-items: start;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .workspace-heading > p {
-    max-width: 600px;
-    text-align: left;
-  }
-
 }
 
 @media (max-width: 700px) {
+  .site-header {
+    grid-template-columns: minmax(0, 1fr) 112px;
+  }
+
   .setup-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1014,35 +982,40 @@ input {
 @media (max-width: 520px) {
   .page-shell {
     width: calc(100% - 22px);
-    padding-top: 11px;
+    padding-top: 8px;
   }
 
   .site-header {
-    border-radius: 20px;
+    grid-template-columns: minmax(0, 1fr) 92px;
+    border-radius: 16px;
   }
 
   .header-copy {
-    padding: 23px 20px 26px;
+    gap: 8px;
+    padding: 13px 14px;
   }
 
   .brand {
-    gap: 11px;
-    margin-bottom: 30px;
+    gap: 8px;
   }
 
   .brand-icon {
-    width: 43px;
-    height: 43px;
-    flex-basis: 43px;
-    border-radius: 13px;
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+    border-radius: 10px;
+  }
+
+  .brand-wordmark {
+    font-size: 25px;
   }
 
   .intro-copy h1 {
-    font-size: clamp(34px, 10.5vw, 45px);
+    font-size: 20px;
   }
 
   .intro-text {
-    font-size: 14px;
+    font-size: 12px;
   }
 
   .range-badge {
@@ -1052,35 +1025,31 @@ input {
   }
 
   .hero-visual {
-    min-height: 185px;
-  }
-
-  .future-art-slot {
-    right: 7%;
-    width: 88px;
-  }
-
-  .future-art-slot small {
-    display: none;
+    min-height: 100%;
   }
 
   .reading-workspace {
-    margin-top: 38px;
+    margin-top: 12px;
+  }
+
+  .workspace-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
   }
 
   .setup-card {
-    padding: 19px 17px;
-    border-radius: 17px;
+    padding: 14px;
+    border-radius: 15px;
   }
 
   .card-heading {
-    gap: 10px;
-    margin-bottom: 20px;
-    padding-bottom: 16px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
   }
 
   .card-heading h3 {
-    font-size: 19px;
+    font-size: 18px;
   }
 
   .card-status {
@@ -1120,12 +1089,12 @@ input {
   .results-heading {
     align-items: flex-start;
     flex-direction: column;
-    padding: 21px 18px 18px;
+    padding: 18px 16px 15px;
   }
 
   .draw-stage {
-    min-height: 280px;
-    padding: 27px 17px;
+    min-height: 260px;
+    padding: 24px 16px;
   }
 
   .draw-idle {
